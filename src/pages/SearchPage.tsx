@@ -74,8 +74,13 @@ export function SearchPage() {
   }, [clean.q, clean.valid, url.province, url.category, url.page, retry]);
 
   const hits = result?.hits ?? [];
-  const covers = usePlaceCovers(hits.map((h) => h.id));
   const provName = useMemo(() => new Map(provinces.map((p) => [p.id, p.name_th])), [provinces]);
+  const covers = usePlaceCovers(hits.map((h) => ({
+    id: h.id,
+    nameTh: h.name_th,
+    nameEn: h.name_en,
+    provinceTh: provName.get(h.province_id),
+  })));
   const catById = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats]);
   const provinceMatches = useMemo(() => (status === 'ok' ? searchProvinces(provinces, clean.q, 3) : []), [status, provinces, clean.q]);
 

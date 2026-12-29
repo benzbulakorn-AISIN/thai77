@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, Luggage, MapPin, Pencil, Trash2, Users, Wallet, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Luggage, MapPin, Pencil, Sparkles, Trash2, Users, Wallet, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../features/auth/AuthProvider';
 import { useReference } from '../features/provinces/useGeoData';
 import { deleteVisit, getVisit, type Photo, type Visit } from '../features/memories/memoriesApi';
 import { VisitSheet } from '../features/memories/VisitSheet';
+import { SocialShareSheet } from '../features/share/SocialShareSheet';
 import { Stars } from '../features/memories/StarRating';
 import { fmtDateTh } from '../features/routing/time';
 import { Button } from '../components/ui/Button';
@@ -55,6 +56,7 @@ export function MemoryDetailPage() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<number | null>(null);
+  const [socialOpen, setSocialOpen] = useState(false);
 
   const reload = useCallback(() => {
     if (!id) return;
@@ -97,6 +99,8 @@ export function MemoryDetailPage() {
           <p className="text-sm text-muted">{fmtDateTh(v.visited_on, true)}{province ? ` · ${province.name_th}` : ''}</p>
           <Stars value={v.rating} size={18} />
         </div>
+        <button type="button" aria-label="สร้างการ์ดโพสต์ Social" onClick={() => setSocialOpen(true)}
+          className="flex h-12 w-12 items-center justify-center rounded-xl text-primary hover:bg-surface-2"><Sparkles /></button>
         {mine && (
           <button type="button" aria-label="แก้ไข" onClick={() => setEdit(true)} className="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-surface-2"><Pencil /></button>
         )}
@@ -130,6 +134,10 @@ export function MemoryDetailPage() {
         )}
       </section>
 
+      <Button variant="secondary" className="w-full" icon={<Sparkles size={18} />} onClick={() => setSocialOpen(true)}>
+        สร้างการ์ดโพสต์ Social (IG Story / Post + แคปชัน)
+      </Button>
+
       {mine && (
         <button type="button" onClick={() => setConfirm(true)} className="inline-flex min-h-10 items-center gap-1 text-sm text-red-600">
           <Trash2 size={16} /> ลบความทรงจำนี้
@@ -137,6 +145,19 @@ export function MemoryDetailPage() {
       )}
 
       {view !== null && <Lightbox photos={coverFirst} index={view} onIndex={setView} onClose={() => setView(null)} />}
+      <SocialShareSheet
+        open={socialOpen}
+        onClose={() => setSocialOpen(false)}
+        data={{
+          kind: 'memory',
+          title: v.place_name,
+          provinceName: province?.name_th,
+          dateText: fmtDateTh(v.visited_on, true),
+          rating: v.rating,
+          note: v.impression ?? v.liked ?? v.notes,
+          photoUrl: coverFirst[0]?.url ?? null,
+        }}
+      />
       <VisitSheet open={edit} visit={v} photos={photos}
         target={{ placeId: v.place_id, userPlaceId: v.user_place_id, provinceId: v.province_id, name: v.place_name }}
         onClose={() => setEdit(false)}

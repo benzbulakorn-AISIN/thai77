@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, LogIn, MapPin, Search, Trophy } from 'lucide-react';
+import { Camera, LogIn, MapPin, Search, Sparkles, Trophy } from 'lucide-react';
 import { useAuth } from '../features/auth/AuthProvider';
 import { useReference } from '../features/provinces/useGeoData';
 import { fetchCategories } from '../features/places/placesApi';
@@ -8,6 +8,7 @@ import { CategoryIcon } from '../features/places/categoryIcons';
 import type { Category } from '../features/places/types';
 import { coverUrls, listVisits, type VisitRow } from '../features/memories/memoriesApi';
 import { Stars } from '../features/memories/StarRating';
+import { SocialShareSheet } from '../features/share/SocialShareSheet';
 import { fmtDateTh } from '../features/routing/time';
 import { useDebounce } from '../hooks/useDebounce';
 import { Button } from '../components/ui/Button';
@@ -26,6 +27,7 @@ export function MemoriesPage() {
   const [error, setError] = useState<string | null>(null);
   const [by, setBy] = useState<GroupBy>('province');
   const [query, setQuery] = useState('');
+  const [socialOpen, setSocialOpen] = useState(false);
   const q = useDebounce(query.trim().toLowerCase(), 250);
 
   useEffect(() => {
@@ -87,10 +89,19 @@ export function MemoriesPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">ความทรงจำของฉัน</h1>
 
-      <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
-        <p className="flex items-center gap-2 font-semibold">
-          <Trophy size={18} className="text-amber-500" /> ไปแล้ว {stats.provinces}/77 จังหวัด ({stats.pct}%) · {stats.places} สถานที่
-        </p>
+      <section className="space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 font-semibold">
+            <Trophy size={18} className="text-amber-500" /> ไปแล้ว {stats.provinces}/77 จังหวัด ({stats.pct}%) · {stats.places} สถานที่
+          </p>
+          <button
+            type="button"
+            onClick={() => setSocialOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20"
+          >
+            <Sparkles size={14} /> แชร์การ์ด 77 จังหวัด
+          </button>
+        </div>
         <div className="h-3 overflow-hidden rounded-full bg-surface-2">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${stats.pct}%` }} />
         </div>
@@ -157,6 +168,17 @@ export function MemoriesPage() {
           </div>
         </section>
       ))}
+
+      <SocialShareSheet
+        open={socialOpen}
+        onClose={() => setSocialOpen(false)}
+        data={{
+          kind: 'passport',
+          title: `เก็บแต้มเที่ยวไทย ${stats.provinces}/77 จังหวัด`,
+          subtitle: `เคยไปทั้งหมด ${stats.places} สถานที่`,
+          progressText: `${stats.provinces}/77 จังหวัด (${stats.pct}%)`,
+        }}
+      />
     </div>
   );
 }

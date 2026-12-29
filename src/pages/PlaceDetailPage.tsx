@@ -19,6 +19,7 @@ import { VisitSheet } from '../features/memories/VisitSheet';
 import { Stars } from '../features/memories/StarRating';
 import { orderWithCoverFirst, type PlaceImage } from '../features/placeImages/imageModel';
 import { fetchPlaceImageSet } from '../features/placeImages/placeImagesApi';
+import { fetchWikiPhoto } from '../features/placeImages/wikiPhotos';
 import { ImageCredit, PlaceThumb } from '../features/placeImages/PlaceImage';
 import { PlaceHero } from '../features/placeImages/PlaceHero';
 import { supabase } from '../lib/supabase';
@@ -86,16 +87,26 @@ export function PlaceDetailPage() {
       if (!alive) return;
       setData(d);
       if (!d) return;
-      // Only Admin-reviewed Supabase rows may become real place pictures.
-      // Missing or unavailable rows leave the existing illustration in place.
       void (async () => {
         try {
           const s = await fetchPlaceImageSet(d.place.id);
           const saved = orderWithCoverFirst(s.images, s.coverId);
-          if (alive) setImages(saved);
+          if (saved.length > 0) {
+            if (alive) setImages(saved);
+            return;
+          }
         } catch {
-          if (alive) setImages([]);
+          /* fall through to Wikimedia */
         }
+        const prov = provinces.find((x) => x.id === d.place.province_id);
+        const wiki = await fetchWikiPhoto({
+          id: d.place.id,
+          nameTh: d.place.name_th,
+          nameEn: d.place.name_en,
+          provinceTh: prov?.name_th,
+          provinceEn: prov?.name_en,
+        });
+        if (alive) setImages(wiki ? [wiki] : []);
       })();
       const cats = await fetchCategories();
       if (alive) setCat(cats.find((c) => c.id === d.place.category_id));

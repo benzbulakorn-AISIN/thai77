@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, CalendarDays, Copy, Coffee, Download, List, Map as MapIcon, Plus, Route, Settings, Share2, TriangleAlert, Users, Rows3, Wallet,
+  ArrowLeft, CalendarDays, CheckSquare, Copy, Coffee, Download, List, Map as MapIcon, Plus, Route, Settings, Share2, Sparkles, TriangleAlert, Users, Rows3, Wallet,
 } from 'lucide-react';
 import { useAuth } from '../features/auth/AuthProvider';
 import {
@@ -15,6 +15,8 @@ import { TripSettingsSheet, type TripSettings } from '../features/trips/TripSett
 import { RouteMap, type RoutePoint } from '../features/trips/RouteMap';
 import { ItemIcon } from '../features/trips/itemIcons';
 import { ShareSheet } from '../features/share/ShareSheet';
+import { SocialShareSheet } from '../features/share/SocialShareSheet';
+import { TripChecklistSheet } from '../features/trips/TripChecklistSheet';
 import { buildTripIcs, downloadIcs, icsFileName } from '../features/calendar/tripIcs';
 import { MODE_LABEL } from '../features/routing/provider';
 import { speedNote } from '../features/routing/scheduler';
@@ -44,6 +46,8 @@ export function TripPage() {
   const [adding, setAdding] = useState(false);
   const [settings, setSettings] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [checklist, setChecklist] = useState(false);
+  const [socialCard, setSocialCard] = useState(false);
   const [confirmReplan, setConfirmReplan] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -200,19 +204,27 @@ export function TripPage() {
       </section>
       <p className="text-xs text-muted">ⓘ เส้นทางแนะนำเบื้องต้น — {speedNote(trip.mode, Number(trip.road_factor) || 1.3)} ไม่ใช่เส้นทางถนนจริง</p>
 
-      <div className={`grid gap-2 ${isOwner ? 'grid-cols-3' : 'grid-cols-2'}`}>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <button type="button" onClick={() => setChecklist(true)}
+          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-xs font-medium hover:bg-surface-2 sm:text-sm">
+          <CheckSquare size={17} className="text-primary" /> เช็กลิสต์
+        </button>
+        <button type="button" onClick={() => setSocialCard(true)}
+          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-primary/50 bg-primary/10 px-2 text-xs font-medium text-primary hover:bg-primary/15 sm:text-sm">
+          <Sparkles size={17} /> การ์ด Social
+        </button>
         <Link to={`/calendar?m=${trip.start_date.slice(0, 7)}&d=${trip.start_date}`}
-          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-1 text-xs sm:text-sm">
-          <CalendarDays size={18} /> ปฏิทิน
+          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-xs hover:bg-surface-2 sm:text-sm">
+          <CalendarDays size={17} /> ปฏิทิน
         </Link>
         <button type="button" onClick={exportIcs}
-          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-1 text-xs sm:text-sm">
-          <Download size={18} /> ส่งออก .ics
+          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-xs hover:bg-surface-2 sm:text-sm">
+          <Download size={17} /> ส่งออก .ics
         </button>
         {isOwner && (
           <button type="button" onClick={() => setSharing(true)}
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-primary px-1 text-xs text-primary sm:text-sm">
-            <Share2 size={18} /> แชร์ทริป
+            className="col-span-2 flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-primary px-2 text-xs font-medium text-primary hover:bg-primary/5 sm:col-span-1 sm:text-sm">
+            <Share2 size={17} /> แชร์ลิงก์ทริป
           </button>
         )}
       </div>
@@ -335,6 +347,18 @@ export function TripPage() {
       <TripSettingsSheet open={settings} trip={trip} isOwner={isOwner} onClose={() => setSettings(false)} onSave={saveSettings}
         onDelete={async () => { await deleteTrip(trip.id); toast('ลบทริปแล้ว', 'success'); nav('/trips', { replace: true }); }} />
       {isOwner && <ShareSheet open={sharing} tripId={trip.id} tripName={trip.name} onClose={() => setSharing(false)} />}
+      <TripChecklistSheet open={checklist} onClose={() => setChecklist(false)} tripId={trip.id} tripName={trip.name} />
+      <SocialShareSheet
+        open={socialCard}
+        onClose={() => setSocialCard(false)}
+        data={{
+          kind: 'trip',
+          title: trip.name,
+          subtitle: `${days.length} วัน · ${trip.travelers} คน · ~${totalKm.toFixed(0)} กม.`,
+          dateText: `${fmtDateTh(trip.start_date)} – ${fmtDateTh(trip.end_date, true)}`,
+          highlights: items.filter((i) => !i.is_auto).slice(0, 4).map((i) => i.title),
+        }}
+      />
       <ConfirmDialog open={confirmReplan} busy={busy} title="จัดเส้นทางและสร้างแผนเที่ยวใหม่?" confirmText="จัดใหม่"
         message={'ระบบจะเรียงสถานที่ทั้งหมดใหม่และกระจายไปแต่ละวัน\n• มื้ออาหารอัตโนมัติจะถูกสร้างใหม่\n• กิจกรรมที่เพิ่มเองจะอยู่วันเดิม (ที่ล็อกเวลาไว้จะถูกแทรกตามเวลา)\n• กด “คำนวณจากแผน” ในหน้างบเพื่ออัปเดตค่าใช้จ่าย'}
         onCancel={() => setConfirmReplan(false)} onConfirm={() => void doReplan()} />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calculator, Info, LoaderCircle, Pencil, Plus, Receipt, Settings, TriangleAlert, Undo2, Wallet } from 'lucide-react';
+import { ArrowLeft, Calculator, Copy, Info, LoaderCircle, Pencil, Plus, Receipt, Settings, TriangleAlert, Undo2, Wallet } from 'lucide-react';
 import { useAuth } from '../features/auth/AuthProvider';
 import { loadTrip, updateTrip } from '../features/trips/tripsApi';
 import { computeTrip } from '../features/trips/schedule';
@@ -20,6 +20,7 @@ import { BudgetIcon } from '../features/budget/BudgetIcon';
 import { BudgetItemSheet } from '../features/budget/BudgetItemSheet';
 import { BudgetSettingsSheet, type BudgetSettings } from '../features/budget/BudgetSettingsSheet';
 import type { Trip, TripDay, TripItem } from '../features/trips/types';
+import { copyText } from '../features/share/clipboard';
 import { Button } from '../components/ui/Button';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -464,7 +465,7 @@ export function BudgetPage() {
           )}
 
           {tab === 'paid' && (
-            <section className="space-y-2 rounded-2xl border border-line bg-surface p-4 text-sm">
+            <section className="space-y-3 rounded-2xl border border-line bg-surface p-4 text-sm">
               {members.length < 2 ? (
                 <p className="text-muted">ชวนสมาชิกเข้าทริป (ตั้งค่าทริป → ชวนคนร่วมวางแผน) เพื่อแบ่งว่าใครจ่ายเท่าไร</p>
               ) : (
@@ -481,6 +482,50 @@ export function BudgetPage() {
                       </span>
                     </div>
                   ))}
+                  {(() => {
+                    const debtors = settle.filter((r) => r.balance < -0.5).map((r) => ({ id: r.id, amt: -r.balance }));
+                    const creditors = settle.filter((r) => r.balance > 0.5).map((r) => ({ id: r.id, amt: r.balance }));
+                    const transfers: { from: string; to: string; amt: number }[] = [];
+                    let i = 0, j = 0;
+                    while (i < debtors.length && j < creditors.length) {
+                      const amt = Math.min(debtors[i].amt, creditors[j].amt);
+                      if (amt > 0.5) transfers.push({ from: memberName.get(debtors[i].id) ?? 'เพื่อน', to: memberName.get(creditors[j].id) ?? 'เพื่อน', amt: Math.round(amt) });
+                      debtors[i].amt -= amt;
+                      creditors[j].amt -= amt;
+                      if (debtors[i].amt <= 0.5) i++;
+                      if (creditors[j].amt <= 0.5) j++;
+                    }
+                    const summaryText = [
+                      `💰 สรุปหารค่าใช้จ่ายทริป "${trip.name}"`,
+                      `ยอดจ่ายจริงรวม: ${baht(s.actual)} (${members.length} คน)`,
+                      '',
+                      ...settle.map((r) => `• ${memberName.get(r.id)}: จ่ายไป ${baht(r.paid)} (${r.balance === 0 ? 'พอดี' : r.balance > 0 ? `ได้คืน ${baht(r.balance)}` : `ต้องโอนเพิ่ม ${baht(-r.balance)}`})`),
+                      ...(transfers.length ? ['', '📲 สรุปยอดโอนคืน:', ...transfers.map((tr) => `• ${tr.from} → โอนให้ ${tr.to} ${baht(tr.amt)}`)] : []),
+                    ].join('\n');
+                    return (
+                      <div className="space-y-2 border-t border-line pt-3">
+                        {transfers.length > 0 && (
+                          <div className="space-y-1 rounded-xl bg-primary/10 p-3">
+                            <p className="text-xs font-semibold text-primary">สรุปยอดโอนคืนแบบง่าย</p>
+                            {transfers.map((tr, idx) => (
+                              <p key={idx} className="text-sm">{tr.from} → โอนให้ <b>{tr.to}</b> <span className="font-semibold text-primary">{baht(tr.amt)}</span></p>
+                            ))}
+                          </div>
+                        )}
+                        <Button
+                          variant="secondary"
+                          className="w-full"
+                          icon={<Copy size={16} />}
+                          onClick={async () => {
+                            const ok = await copyText(summaryText);
+                            toast(ok ? 'คัดลอกสรุปยอดโอนแล้ว วางลง LINE ได้เลย!' : 'คัดลอกไม่สำเร็จ', ok ? 'success' : 'error');
+                          }}
+                        >
+                          คัดลอกสรุปยอดโอน (ส่งกลุ่ม LINE)
+                        </Button>
+                      </div>
+                    );
+                  })()}
                 </>
               )}
             </section>

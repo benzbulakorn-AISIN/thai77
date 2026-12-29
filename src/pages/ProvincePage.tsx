@@ -139,25 +139,25 @@ export function ProvincePage() {
       {province.summary && <p className="text-sm">{province.summary}</p>}
 
       {landmarks.length > 0 && (
-        <section className="space-y-2 rounded-2xl border border-line bg-surface p-3 sm:p-4">
+        <section className="space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <h2 className="flex items-center gap-2 font-semibold"><Landmark size={18} /> Landmark ประจำจังหวัด</h2>
-            <p className="text-[11px] text-muted">รูปที่ Admin ตรวจสอบแล้วจากฐานข้อมูล</p>
+            <h2 className="flex items-center gap-2 text-base font-bold"><Landmark size={18} className="text-primary" /> 10 แลนด์มาร์กห้ามพลาด</h2>
+            <p className="text-[11px] text-muted">แตะการ์ดเพื่อดูรายละเอียดและเพิ่มลงทริป</p>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
             {landmarks.map((item) => {
               const cover = landmarkCovers.get(item.place_id) ?? null;
               return (
-                <article key={item.id} className="overflow-hidden rounded-xl border border-line bg-surface-2">
-                  <div className="relative">
-                    <Link to={`/place/${item.place_id}`} tabIndex={-1} aria-hidden="true" className="block">
+                <article key={item.id} className="group overflow-hidden rounded-xl border border-line bg-surface-2 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                  <div className="relative overflow-hidden">
+                    <Link to={`/place/${item.place_id}`} tabIndex={-1} aria-hidden="true" className="block transition duration-300 group-hover:scale-105">
                       <PlaceImageView image={cover} placeName={item.name_th} seed={item.place_id} ratio="4/3" rounded={false} />
                     </Link>
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white">#{item.rank}</span>
+                    <span className="absolute right-1.5 top-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">#{item.rank}</span>
                   </div>
                   {cover && <ImageCredit image={cover} className="line-clamp-1 px-2 pt-1 text-[9px]" />}
-                  <div className="p-2">
-                    <Link to={`/place/${item.place_id}`} className="line-clamp-2 text-sm font-semibold leading-snug underline">{item.name_th}</Link>
+                  <div className="p-2.5">
+                    <Link to={`/place/${item.place_id}`} className="line-clamp-2 text-sm font-semibold leading-snug hover:text-primary">{item.name_th}</Link>
                     <p className="mt-1 line-clamp-2 text-xs text-muted">{item.landmark_reason_th}</p>
                   </div>
                 </article>
