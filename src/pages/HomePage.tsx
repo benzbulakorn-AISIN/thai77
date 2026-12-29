@@ -148,7 +148,7 @@ export function HomePage() {
               >
                 <div className="overflow-hidden">
                   <div className="transition duration-300 group-hover:scale-105">
-                    <RegionImage code={c.code} name={c.name} ratio="4/3" rounded={false} />
+                    <RegionImage code={c.code} name={c.name} color={c.color} square />
                   </div>
                 </div>
                 <div className="p-2.5">
