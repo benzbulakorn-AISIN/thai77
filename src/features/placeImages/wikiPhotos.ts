@@ -4,6 +4,8 @@ type CacheEntry = {
   url: string | null;
   pageUrl: string | null;
   title: string | null;
+  author?: string | null;
+  license?: string | null;
   ts: number;
 };
 
@@ -15,11 +17,14 @@ type CuratedPhoto = {
   alt_th: string;
 };
 
-const STORAGE_KEY = 'thai77.wikiPhotos.v2';
+const STORAGE_KEY = 'thai77.wikiPhotos.v3';
 const TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
-const MAX_CACHE = 400;
+const MAX_CACHE = 500;
 const MAX_CONCURRENCY = 4;
-const BAD_IMAGE_RE = /(\.svg(\.png)?$|Flag_of_|Coat_of_arms|Emblem_of_|Seal_of_|Map_of_|Locator|Speed_festival|Grand_Prix|Toyota_|Honda_|Car_|Bus_|Logo|Diagram|Chart|Stamp|Coin|Signature|Portrait|Blank_|Symbol_|Icon_|Commons-logo|Question_book|Edit-clear|Ambox|Portal|Folder)/i;
+
+const BAD_IMAGE_RE = /(\.svg(\.png)?$|montage|collage|Flag_of_|Coat_of_arms|Emblem_of_|Seal_of_|Map_of_|Locator|Speed_festival|Grand_Prix|Toyota_|Honda_|Car_|Bus_|Logo|Diagram|Chart|Stamp|Coin|Signature|Portrait|Blank_|Symbol_|Icon_|Commons-logo|Question_book|Edit-clear|Ambox|Portal|Folder)/i;
+const GENERIC_PAGE_RE = /^(จังหวัด|อำเภอ|ตำบล|รายชื่อ|ประเทศไทย|ภาค|หมวดหมู่)/;
+const COMMON_PREFIX_RE = /^(วัด|อุทยานแห่งชาติ|น้ำตก|หาด|เกาะ|ตลาดน้ำ|ตลาด|ถนนคนเดิน|พิพิธภัณฑ์|จุดชมวิว|สะพาน|เขื่อน|ถ้ำ|สวน|พระธาตุ|เขา|ดอย|ภู|อ่าว|แหลม|คลอง|บึง|บ้าน|ศาลเจ้า|อนุสาวรีย์)\s*/;
 
 let curatedPromise: Promise<Record<string, CuratedPhoto>> | null = null;
 let memCache: Record<string, CacheEntry> | null = null;
@@ -31,6 +36,27 @@ function normalizeWikiUrl(u: string | null | undefined): string | null {
   if (!u) return null;
   const clean = u.replace(/\?.*$/, '').replace(/^https:\/\/thumb\.wikimedia\.org\//, 'https://upload.wikimedia.org/');
   return isWikimediaUploadUrl(clean) ? clean : null;
+}
+
+function corePlaceText(nameTh: string): string {
+  return nameTh
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(COMMON_PREFIX_RE, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function titleMatchesPlace(pageTitle: string, placeNameTh: string, provinceTh?: string): boolean {
+  const t = pageTitle.trim();
+  if (!t || GENERIC_PAGE_RE.test(t)) return false;
+  const cleanPlace = placeNameTh.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  if (t.includes(cleanPlace) || cleanPlace.includes(t)) return true;
+  const core = corePlaceText(cleanPlace);
+  const prov = (provinceTh ?? '').trim();
+  if (core.length >= 3 && core !== prov && t.includes(core)) return true;
+  // Check individual significant tokens (>= 3 chars, not equal to province name)
+  const tokens = cleanPlace.split(/\s+/).filter((w) => w.length >= 3 && w !== prov);
+  return tokens.some((tok) => t.includes(tok));
 }
 
 function loadCurated(): Promise<Record<string, CuratedPhoto>> {
@@ -78,8 +104,8 @@ function toPlaceImage(placeId: string, nameTh: string, entry: CacheEntry): Place
     place_id: placeId,
     storage_path: null,
     external_url: url,
-    license: 'Wikimedia / CC',
-    author: entry.title ? `Wikipedia (${entry.title})` : 'Wikimedia Commons',
+    license: entry.license || 'Wikimedia / CC',
+    author: entry.author || (entry.title ? `Wikipedia (${entry.title})` : 'Wikimedia Commons'),
     source_url: entry.pageUrl,
     alt_th: `ภาพ ${nameTh}`,
     sort_order: 99,
@@ -103,7 +129,13 @@ function withSlot<T>(task: () => Promise<T>): Promise<T> {
   });
 }
 
-async function queryWiki(lang: 'th' | 'en', query: string, exact = false): Promise<{ url: string; pageUrl: string; title: string } | null> {
+async function queryWiki(
+  lang: 'th' | 'en',
+  query: string,
+  placeNameTh: string,
+  provinceTh: string | undefined,
+  exact: boolean,
+): Promise<{ url: string; pageUrl: string; title: string } | null> {
   const params = new URLSearchParams(
     exact
       ? {
@@ -125,7 +157,7 @@ async function queryWiki(lang: 'th' | 'en', query: string, exact = false): Promi
           origin: '*',
           generator: 'search',
           gsrsearch: query,
-          gsrlimit: '3',
+          gsrlimit: '4',
           prop: 'pageimages|info',
           piprop: 'thumbnail',
           pithumbsize: '800',
@@ -142,17 +174,84 @@ async function queryWiki(lang: 'th' | 'en', query: string, exact = false): Promi
     };
     const pages = (json.query?.pages ?? []).sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
     for (const p of pages) {
-      if (p.missing) continue;
+      if (p.missing || !p.title) continue;
+      if (GENERIC_PAGE_RE.test(p.title)) continue;
+      if (!exact && lang === 'th' && !titleMatchesPlace(p.title, placeNameTh, provinceTh)) continue;
       const src = normalizeWikiUrl(p.thumbnail?.source);
       const w = p.thumbnail?.width ?? 0;
       const h = p.thumbnail?.height ?? 0;
-      if (src && !BAD_IMAGE_RE.test(src) && w >= 360 && h <= w * 1.35) {
+      if (src && !BAD_IMAGE_RE.test(src) && w >= 400 && h <= w * 1.25) {
         return {
           url: src,
-          pageUrl: p.fullurl ?? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title ?? query)}`,
-          title: p.title ?? query,
+          pageUrl: p.fullurl ?? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title)}`,
+          title: p.title,
         };
       }
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function queryCommons(query: string): Promise<{ url: string; pageUrl: string; author: string; license: string } | null> {
+  const params = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    formatversion: '2',
+    origin: '*',
+    generator: 'search',
+    gsrnamespace: '6',
+    gsrsearch: query,
+    gsrlimit: '6',
+    prop: 'imageinfo',
+    iiprop: 'url|size|mime|extmetadata',
+    iiurlwidth: '800',
+  });
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, { signal: ctl.signal });
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      query?: {
+        pages?: {
+          title?: string;
+          index?: number;
+          imageinfo?: {
+            thumburl?: string;
+            url?: string;
+            descriptionurl?: string;
+            width?: number;
+            height?: number;
+            mime?: string;
+            extmetadata?: {
+              Artist?: { value?: string };
+              LicenseShortName?: { value?: string };
+            };
+          }[];
+        }[];
+      };
+    };
+    const pages = (json.query?.pages ?? []).sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
+    for (const p of pages) {
+      const info = p.imageinfo?.[0];
+      if (!info || !/^image\/(jpeg|webp|png)$/.test(info.mime ?? '')) continue;
+      const src = normalizeWikiUrl(info.thumburl ?? info.url);
+      const w = info.width ?? 0;
+      const h = info.height ?? 0;
+      if (!src || BAD_IMAGE_RE.test(src) || BAD_IMAGE_RE.test(p.title ?? '')) continue;
+      if (w < 600 || h > w * 1.15) continue; // crisp landscape photo only
+      const rawAuthor = (info.extmetadata?.Artist?.value ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      const rawLic = (info.extmetadata?.LicenseShortName?.value ?? 'Wikimedia / CC').replace(/<[^>]*>/g, '').trim();
+      return {
+        url: src,
+        pageUrl: info.descriptionurl ?? 'https://commons.wikimedia.org/',
+        author: rawAuthor.slice(0, 80) || 'Wikimedia Commons',
+        license: rawLic.slice(0, 40) || 'Wikimedia / CC',
+      };
     }
     return null;
   } catch {
@@ -173,13 +272,13 @@ export async function fetchWikiPhoto(req: {
   const nameEn = (req.nameEn ?? '').trim();
   if (!nameTh && !nameEn) return null;
 
-  // 1) Check pre-curated saved photo catalog first (instant, verified, landscape-filtered)
+  // 1) Pre-curated saved photo catalog (instant, verified, landscape-filtered)
   const curated = await loadCurated();
   const cleanTh = nameTh.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
   const saved = curated[nameTh] ?? curated[cleanTh];
   if (saved) {
     const url = normalizeWikiUrl(saved.url);
-    if (url) {
+    if (url && !BAD_IMAGE_RE.test(url)) {
       return {
         id: `curated-${req.id}`,
         place_id: req.id,
@@ -194,7 +293,7 @@ export async function fetchWikiPhoto(req: {
     }
   }
 
-  // 2) Check localStorage cache
+  // 2) LocalStorage cache
   const cache = loadCache();
   const key = req.id;
   const hit = cache[key];
@@ -205,18 +304,30 @@ export async function fetchWikiPhoto(req: {
   const existing = inflight.get(key);
   if (existing) return existing;
 
-  // 3) Live Wikipedia exact-title -> search fallback with strict quality filter
+  // 3) Live exact Thai Wikipedia -> strict Thai Wikipedia search -> Wikimedia Commons direct photo search
   const p = withSlot(async () => {
-    let found = cleanTh ? await queryWiki('th', cleanTh, true) : null;
-    if (!found && cleanTh) {
-      found = await queryWiki('th', req.provinceTh ? `${cleanTh} ${req.provinceTh}` : cleanTh, false);
+    let entry: CacheEntry = { url: null, pageUrl: null, title: null, ts: Date.now() };
+    const wikiExact = cleanTh ? await queryWiki('th', cleanTh, cleanTh, req.provinceTh, true) : null;
+    if (wikiExact) {
+      entry = { url: wikiExact.url, pageUrl: wikiExact.pageUrl, title: wikiExact.title, ts: Date.now() };
+    } else {
+      const wikiSearch = cleanTh ? await queryWiki('th', cleanTh, cleanTh, req.provinceTh, false) : null;
+      if (wikiSearch) {
+        entry = { url: wikiSearch.url, pageUrl: wikiSearch.pageUrl, title: wikiSearch.title, ts: Date.now() };
+      } else {
+        const commons = await queryCommons(cleanTh || nameEn);
+        if (commons) {
+          entry = {
+            url: commons.url,
+            pageUrl: commons.pageUrl,
+            title: cleanTh || nameEn,
+            author: commons.author,
+            license: commons.license,
+            ts: Date.now(),
+          };
+        }
+      }
     }
-    if (!found && nameEn) {
-      found = await queryWiki('en', nameEn, true);
-    }
-    const entry: CacheEntry = found
-      ? { url: found.url, pageUrl: found.pageUrl, title: found.title, ts: Date.now() }
-      : { url: null, pageUrl: null, title: null, ts: Date.now() };
     cache[key] = entry;
     saveCache(cache);
     return toPlaceImage(req.id, nameTh || nameEn, entry);
