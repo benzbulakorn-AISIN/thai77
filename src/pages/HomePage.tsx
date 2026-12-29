@@ -152,13 +152,13 @@ export function HomePage() {
       </section>
 
       {/* shortcuts */}
-      <section aria-label="ทางลัด" className="grid grid-cols-2 gap-3">
+      <section aria-label="ทางลัด" className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {tiles.map(({ to, Icon, label, sub }) => (
-          <Link key={label} to={to} className="flex min-h-20 items-center gap-3 rounded-2xl border border-line bg-surface p-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-primary"><Icon size={22} /></span>
-            <span className="min-w-0">
-              <span className="block truncate font-medium">{label}</span>
-              <span className="block truncate text-xs text-muted">{sub}</span>
+          <Link key={label} to={to} className="flex min-h-20 items-center gap-2.5 rounded-2xl border border-line bg-surface p-2.5 sm:gap-3 sm:p-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-primary sm:h-11 sm:w-11"><Icon size={20} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium sm:text-base">{label}</span>
+              <span className="block truncate text-[11px] text-muted sm:text-xs">{sub}</span>
             </span>
           </Link>
         ))}

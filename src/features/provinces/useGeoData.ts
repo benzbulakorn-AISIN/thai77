@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
+import { isFallbackActive, loadFallbackProvinceCounts, loadFallbackReference } from '../fallback/fallbackCatalog';
 import type { MapStatus } from '../map/colors';
 
 export type Region = { id: string; code: string; name_th: string; sort_order: number };
@@ -21,8 +22,11 @@ function loadReference() {
       supabase.from('provinces').select('id,pcode,slug,name_th,name_en,region_id,best_season,summary').order('name_th'),
     ]).then(([r, p]) => {
       if (r.error || p.error) throw new Error('โหลดข้อมูลจังหวัดไม่สำเร็จ');
-      return { regions: (r.data ?? []) as Region[], provinces: (p.data ?? []) as Province[] };
-    });
+      const regions = (r.data ?? []) as Region[];
+      const provinces = (p.data ?? []) as Province[];
+      if (regions.length === 0 || provinces.length === 0) return loadFallbackReference();
+      return { regions, provinces };
+    }).catch(() => loadFallbackReference());
     refCache.catch(() => { refCache = null; });
   }
   return refCache;
@@ -53,8 +57,23 @@ export function useProvinceStats() {
       const acc: Record<string, ProvinceStat> = {};
       const get = (id: string) => (acc[id] ??= { total: 0, planned: 0, visited: 0, target: 0 });
 
-      const places = await supabase.from('places').select('province_id').range(0, 9999);
-      ((places.data ?? []) as { province_id: string }[]).forEach((r) => { get(r.province_id).total++; });
+      if (isFallbackActive()) {
+        try {
+          const counts = await loadFallbackProvinceCounts();
+          Object.entries(counts).forEach(([pid, n]) => { get(pid).total = n; });
+        } catch { /* ignore */ }
+      } else {
+        try {
+          const places = await supabase.from('places').select('province_id').range(0, 9999);
+          if (places.error) throw places.error;
+          ((places.data ?? []) as { province_id: string }[]).forEach((r) => { get(r.province_id).total++; });
+        } catch {
+          try {
+            const counts = await loadFallbackProvinceCounts();
+            Object.entries(counts).forEach(([pid, n]) => { get(pid).total = n; });
+          } catch { /* ignore */ }
+        }
+      }
 
       if (user) {
         const [st, vis] = await Promise.all([

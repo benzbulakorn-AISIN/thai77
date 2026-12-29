@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { isFallbackActive } from '../fallback/fallbackCatalog';
 import { compressImage, type Compressed } from '../memories/imageCompress';
 import type { CommonsInfo } from './commons';
 import {
@@ -17,6 +18,7 @@ export const publicUrlOf = (path: string) => supabase.storage.from(PLACE_IMAGE_B
 
 // ---------------- read (everyone) ----------------
 export async function fetchPlaceImageSet(placeId: string): Promise<{ images: PlaceImage[]; coverId: string | null }> {
+  if (isFallbackActive()) return { images: [], coverId: null };
   const [i, p] = await Promise.all([
     supabase.from('place_images').select(COLS).eq('place_id', placeId).eq('review_status', 'approved')
       .order('sort_order').order('created_at'),
@@ -32,6 +34,7 @@ export async function fetchPlaceImageSet(placeId: string): Promise<{ images: Pla
 /** cover picture of each place (places without pictures are simply missing from the map) */
 export async function fetchCovers(placeIds: string[]): Promise<Map<string, PlaceImage>> {
   const out = new Map<string, PlaceImage>();
+  if (isFallbackActive()) return out;
   const ids = [...new Set(placeIds)];
   for (let k = 0; k < ids.length; k += 100) {
     const chunk = ids.slice(k, k + 100);

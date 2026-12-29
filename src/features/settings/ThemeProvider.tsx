@@ -39,7 +39,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       root.classList.toggle('dark', dark);
     };
     apply();
-    localStorage.setItem(KEY, JSON.stringify({ theme, mode }));
+    try { localStorage.setItem(KEY, JSON.stringify({ theme, mode })); } catch { /* private mode */ }
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, [theme, mode]);

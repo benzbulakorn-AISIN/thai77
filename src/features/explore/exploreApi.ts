@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { isFallbackActive, loadFallbackPlacesByIds } from '../fallback/fallbackCatalog';
 import type { Place } from '../places/types';
 
 /** the fields the trip cart needs (see CartProvider.toCartItem) */
@@ -46,16 +47,21 @@ export async function fetchWantPlaces(): Promise<WantPlace[]> {
 
 /** public places by id (a guest's "อยากไป" list lives on the device, only the details come from the server) */
 export async function fetchPlacesByIds(ids: string[]): Promise<WantPlace[]> {
-  const out: WantPlace[] = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const { data, error } = await supabase.from('places').select(PLACE_COLS).in('id', ids.slice(i, i + 100));
-    if (error) {
-      console.error('[thai77] load places failed', (error as { message?: string }).message);
-      throw new Error('โหลดรายการที่สนใจไม่สำเร็จ');
+  if (isFallbackActive()) return loadFallbackPlacesByIds(ids);
+  try {
+    const out: WantPlace[] = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      const { data, error } = await supabase.from('places').select(PLACE_COLS).in('id', ids.slice(i, i + 100));
+      if (error) {
+        console.error('[thai77] load places failed', (error as { message?: string }).message);
+        throw new Error('โหลดรายการที่สนใจไม่สำเร็จ');
+      }
+      for (const r of (data ?? []) as unknown as Record<string, unknown>[]) out.push(toWant(r));
     }
-    for (const r of (data ?? []) as unknown as Record<string, unknown>[]) out.push(toWant(r));
+    return out;
+  } catch {
+    return loadFallbackPlacesByIds(ids);
   }
-  return out;
 }
 
 /** take a place off the "อยากไป" list */

@@ -1,12 +1,13 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ChevronsLeft, ChevronsRight, MapPinned, Search, User, WifiOff } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Database, MapPinned, Search, User, WifiOff } from 'lucide-react';
 import { NAV_ITEMS } from './navItems';
 import { t } from '../../i18n/th';
 import { env } from '../../lib/env';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { useCart } from '../../features/cart/CartProvider';
 import { CartBar } from '../../features/cart/CartBar';
+import { isFallbackActive, subscribeFallbackMode } from '../../features/fallback/fallbackCatalog';
 
 const COLLAPSE_KEY = 'thai77.nav.collapsed';
 
@@ -48,6 +49,7 @@ function ProfileButton() {
 
 export function AppShell() {
   const online = useOnline();
+  const [fallbackMode, setFallbackMode] = useState(isFallbackActive);
   const { items } = useCart();
   const { pathname } = useLocation();
   const [collapsed, toggle] = useCollapsed();
@@ -55,6 +57,8 @@ export function AppShell() {
   // the Explore page fills the whole area between the top bar and the bottom menu (map + sheet)
   const bleed = pathname === '/explore';
   const onSearch = pathname === '/search';
+
+  useEffect(() => subscribeFallbackMode(() => setFallbackMode(true)), []);
 
   return (
     <div className="min-h-dvh bg-bg text-fg lg:flex" style={{ '--nav-w': collapsed ? '72px' : '240px' } as CSSProperties}>
@@ -112,9 +116,15 @@ export function AppShell() {
             ยังไม่ได้ตั้งค่า VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
           </div>
         )}
+        {env.isConfigured && fallbackMode && (
+          <div role="status" className="flex items-center gap-2 bg-sky-100 px-4 py-2 text-xs text-sky-950 dark:bg-sky-950 dark:text-sky-100">
+            <Database size={14} className="shrink-0" />
+            <span>กำลังแสดงข้อมูล 77 จังหวัดจากชุดสำรองในเว็บ (เชื่อมต่อฐานข้อมูลหลักไม่ได้ชั่วคราว)</span>
+          </div>
+        )}
         <main className={bleed
           ? 'w-full flex-1'
-          : `mx-auto w-full max-w-5xl flex-1 px-4 pt-4 lg:pb-8 ${cartCount ? 'pb-52 lg:pb-24' : 'pb-32'}`}>
+          : `mx-auto w-full max-w-5xl flex-1 px-4 pt-4 lg:pb-8 ${cartCount ? 'pb-56 lg:pb-24' : 'pb-36'}`}>
           <Outlet />
         </main>
       </div>

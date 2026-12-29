@@ -38,7 +38,10 @@ export function ProfilePage() {
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-muted">โหมดผู้เยี่ยมชม — ข้อมูลจะเก็บในเครื่องนี้เท่านั้น</p>
-            <Link to="/auth/login"><Button className="w-full" icon={<LogIn size={20} />}>{t.auth.login}</Button></Link>
+            <Link to="/auth/login"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-medium text-on-primary hover:opacity-90">
+              <LogIn size={20} /> {t.auth.login}
+            </Link>
           </div>
         )}
       </section>

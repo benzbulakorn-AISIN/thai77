@@ -115,13 +115,13 @@ export function SearchPage() {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <label className="block text-xs text-muted">จังหวัด
-            <select className="input mt-1 min-h-11 text-sm text-fg" value={url.province} onChange={(e) => set({ province: e.target.value, page: 1 }, true)}>
+            <select className="input mt-1 min-h-11 py-2.5 text-sm leading-normal text-fg" value={url.province} onChange={(e) => set({ province: e.target.value, page: 1 }, true)}>
               <option value="">ทุกจังหวัด</option>
               {provinces.map((p) => <option key={p.id} value={p.id}>{p.name_th}</option>)}
             </select>
           </label>
           <label className="block text-xs text-muted">หมวด
-            <select className="input mt-1 min-h-11 text-sm text-fg" value={url.category} onChange={(e) => set({ category: e.target.value, page: 1 }, true)}>
+            <select className="input mt-1 min-h-11 py-2.5 text-sm leading-normal text-fg" value={url.category} onChange={(e) => set({ category: e.target.value, page: 1 }, true)}>
               <option value="">ทุกหมวด</option>
               {cats.filter((c) => c.is_active || c.id === url.category).map((c) => <option key={c.id} value={c.id}>{c.name_th}</option>)}
             </select>

@@ -23,7 +23,7 @@ const PALETTE = ['#DBEAFE', '#DCFCE7', '#FEF9C3', '#FFEDD5', '#EDE9FE', '#FCE7F3
 export function ProvincePage() {
   const { slug } = useParams();
   const { provinces, regions, loading } = useReference();
-  const province = provinces.find((p) => p.slug === slug);
+  const province = provinces.find((p) => p.slug === slug || p.pcode.toLowerCase() === (slug ?? '').toLowerCase());
   const region = regions.find((r) => r.id === province?.region_id);
   const my = useMyPlaces();
 
@@ -44,14 +44,26 @@ export function ProvincePage() {
     let alive = true;
     setDistricts(null); setShapes(null); setGeoError(false); setSelected(null); setPlaces(null); setPlacesError(null); setLandmarks([]);
     supabase.from('districts').select('id,pcode,name_th,name_en').eq('province_id', province.id).order('name_th')
-      .then(({ data }) => alive && setDistricts((data ?? []) as District[]));
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (!error && data && data.length > 0) setDistricts(data as District[]);
+      }, () => { /* fallback handled from shapes below */ });
     fetchPlacesByProvince(province.id)
       .then((d) => alive && setPlaces(d))
       .catch((e: Error) => alive && setPlacesError(e.message));
     fetchPublishedLandmarksByProvince(province.id)
       .then((d) => alive && setLandmarks(d))
       .catch(() => alive && setLandmarks([]));
-    loadDistrictShapes(province.pcode).then((d) => alive && setShapes(d)).catch(() => alive && setGeoError(true));
+    loadDistrictShapes(province.pcode).then((d) => {
+      if (!alive) return;
+      setShapes(d);
+      setDistricts((cur) => (cur && cur.length > 0 ? cur : d.features.map((f) => ({
+        id: f.properties.pcode,
+        pcode: f.properties.pcode,
+        name_th: f.properties.name_th,
+        name_en: f.properties.name_en,
+      })).sort((a, b) => a.name_th.localeCompare(b.name_th, 'th'))));
+    }).catch(() => alive && setGeoError(true));
     return () => { alive = false; };
   }, [province]);
 
