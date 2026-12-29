@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Accessibility, Baby, Banknote, CalendarX, Camera, Car, ChevronRight, Clock, ExternalLink, Globe, ImagePlus, Info,
-  Map as MapIcon, MapPin, Phone, Timer,
+  Map as MapIcon, MapPin, Phone, Sparkles, Timer,
 } from 'lucide-react';
 import { fetchCategories, fetchPlace } from '../features/places/placesApi';
 import { useMyPlaces } from '../features/places/useMyPlaces';
@@ -43,6 +43,29 @@ const SOURCE_TYPE: Record<string, string> = {
 };
 const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const fmtDate = (d: string) => new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function visitTipFor(slug: string | undefined): { best: string; crowd: string } {
+  switch (slug) {
+    case 'temple':
+    case 'historic':
+      return { best: '07:30 – 09:30 แสงเช้าสวย อากาศไม่ร้อน', crowd: 'วันหยุดคนแน่นช่วงสาย แนะนำแต่งกายสุภาพและมาก่อน 09:00' };
+    case 'viewpoint':
+      return { best: '05:30 – 07:30 (ทะเลหมอก/พระอาทิตย์ขึ้น) หรือ 17:00 – 18:30', crowd: 'ช่วงวันหยุดยาวควรเผื่อเวลาขึ้นจุดชมวิวอย่างน้อย 30 นาที' };
+    case 'beach':
+    case 'island':
+      return { best: '08:00 – 10:30 น้ำใส หรือ 16:30 – 18:30 ชมพระอาทิตย์ตก', crowd: 'หลีกเลี่ยงแดดจัด 12:00 – 14:30 และพกครีมกันแดด/น้ำดื่ม' };
+    case 'waterfall':
+    case 'national-park':
+    case 'nature':
+      return { best: '08:30 – 11:30 อากาศเย็นสบาย เดินป่าสะดวก', crowd: 'เช็กสภาพอากาศและฤดูปิดฟื้นฟูอุทยานก่อนออกเดินทาง' };
+    case 'market':
+    case 'floating-market':
+    case 'walking-street':
+      return { best: 'ตลาดเช้า 07:30 – 10:00 · ถนนคนเดิน 17:30 – 20:30', crowd: 'ไปช่วงต้นตลาดจะหาที่จอดรถง่ายและของกินครบที่สุด' };
+    default:
+      return { best: '08:30 – 11:00 หรือ 15:30 – 17:30 แสงสวยถ่ายรูปง่าย', crowd: 'แนะนำเช็กเวลาเปิด-ปิดและสภาพจราจรบน Google Maps ก่อนออกเดินทาง' };
+  }
+}
 
 function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
@@ -212,6 +235,17 @@ export function PlaceDetailPage() {
       {p.highlights.length > 0 && (
         <ul className="list-inside list-disc text-sm">{p.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
       )}
+
+      {(() => {
+        const tip = visitTipFor(cat?.slug);
+        return (
+          <section className="space-y-1.5 rounded-2xl border border-primary/25 bg-primary/5 p-3.5 text-sm">
+            <p className="flex items-center gap-1.5 font-semibold text-primary"><Sparkles size={16} /> ทิปเที่ยวไม่ให้พลาด (ลดโอกาสเจอคนแน่น)</p>
+            <p><span className="text-muted">เวลาที่แนะนำ:</span> {p.best_time_of_day || tip.best}</p>
+            <p className="text-xs text-muted">{tip.crowd}</p>
+          </section>
+        );
+      })()}
 
       <section className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
         <Row icon={<Clock size={18} />} label="เวลาเปิด-ปิด">{hours ?? PENDING}</Row>

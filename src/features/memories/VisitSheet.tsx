@@ -206,6 +206,22 @@ export function VisitSheet({ open, target, visit = null, photos = [], onClose, o
         <p className="mt-1 text-xs text-muted">ย่อรูปอัตโนมัติ (≤1600px) และลบข้อมูลตำแหน่ง GPS ในรูปก่อนอัปโหลด · รูปเป็นส่วนตัว</p>
       </div>
 
+      <div className="space-y-1.5">
+        <p className="text-xs text-muted">แตะเพิ่มความรู้สึกด่วน (ไม่ต้องพิมพ์เอง):</p>
+        <div className="flex flex-wrap gap-1.5">
+          {['วิวสวยมาก', 'อาหารอร่อย', 'คนไม่เยอะ', 'ถ่ายรูปปัง', 'เหมาะพาครอบครัว', 'บรรยากาศดี', 'ต้องมาซ้ำ'].map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => setImpression((cur) => (cur.includes(tag) ? cur : cur.trim() ? `${cur.trim()} · ${tag}` : tag))}
+              className={`rounded-full border px-2.5 py-1 text-xs ${impression.includes(tag) ? 'border-primary bg-primary/15 text-primary' : 'border-line bg-surface-2 text-fg hover:border-primary/50'}`}
+            >
+              + {tag}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <label className="block text-sm">ความประทับใจ
         <textarea className="input mt-1 min-h-24 py-2" maxLength={4000} value={impression} onChange={(e) => setImpression(e.target.value)} />
       </label>

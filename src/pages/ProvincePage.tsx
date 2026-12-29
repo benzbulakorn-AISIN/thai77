@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { FeatureCollection, Geometry } from 'geojson';
-import { ArrowLeft, CalendarDays, Landmark, MapPin, MapPinned } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Landmark, MapPin, MapPinned, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { escapeHtml } from '../lib/escapeHtml';
 import { GeoMap, type MapPoint } from '../features/map/GeoMap';
@@ -11,6 +11,8 @@ import { useReference, type District } from '../features/provinces/useGeoData';
 import { fetchCategories, fetchPlacesByProvince } from '../features/places/placesApi';
 import { fetchPublishedLandmarksByProvince, type PublishedProvinceLandmark } from '../features/places/landmarksApi';
 import { useMyPlaces } from '../features/places/useMyPlaces';
+import { useCart } from '../features/cart/CartProvider';
+import { useToast } from '../components/ui/Toast';
 import { PlaceList } from '../features/places/PlaceList';
 import { ImageCredit, PlaceImageView } from '../features/placeImages/PlaceImage';
 import { usePlaceCovers } from '../features/placeImages/usePlaceCovers';
@@ -22,6 +24,9 @@ const PALETTE = ['#DBEAFE', '#DCFCE7', '#FEF9C3', '#FFEDD5', '#EDE9FE', '#FCE7F3
 
 export function ProvincePage() {
   const { slug } = useParams();
+  const nav = useNavigate();
+  const cart = useCart();
+  const toast = useToast();
   const { provinces, regions, loading } = useReference();
   const province = provinces.find((p) => p.slug === slug || p.pcode.toLowerCase() === (slug ?? '').toLowerCase());
   const region = regions.find((r) => r.id === province?.region_id);
@@ -140,9 +145,27 @@ export function ProvincePage() {
 
       {landmarks.length > 0 && (
         <section className="space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <h2 className="flex items-center gap-2 text-base font-bold"><Landmark size={18} className="text-primary" /> 10 แลนด์มาร์กห้ามพลาด</h2>
-            <p className="text-[11px] text-muted">แตะการ์ดเพื่อดูรายละเอียดและเพิ่มลงทริป</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold"><Landmark size={18} className="text-primary" /> 10 แลนด์มาร์กห้ามพลาด</h2>
+              <p className="text-[11px] text-muted">แตะการ์ดเพื่อดูรายละเอียด หรือกดจัดทริปด่วนใน 1 คลิก</p>
+            </div>
+            {(places ?? []).length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const byId = new Map((places ?? []).map((pl) => [pl.id, pl]));
+                  const picks = landmarks.map((l) => byId.get(l.place_id)).filter((x): x is Place => Boolean(x)).slice(0, 6);
+                  const targets = picks.length ? picks : (places ?? []).slice(0, 6);
+                  targets.forEach((pl) => cart.add(pl));
+                  toast(`เพิ่ม ${targets.length} แลนด์มาร์กของ${province.name_th} ลงตะกร้าทริปแล้ว`, 'success');
+                  nav('/cart');
+                }}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-on-primary shadow-xs hover:opacity-95"
+              >
+                <Sparkles size={14} /> จัดทริปด่วนจังหวัดนี้
+              </button>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
             {landmarks.map((item) => {

@@ -64,6 +64,9 @@ export function BudgetPage() {
   const [settings, setSettings] = useState(false);
   const [confirmCalc, setConfirmCalc] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [quickLabel, setQuickLabel] = useState('ค่าอาหาร');
+  const [quickAmt, setQuickAmt] = useState('');
+  const [quickBusy, setQuickBusy] = useState(false);
   const [pending, setPending] = useState<PendingState | null>(null);
   const [recalcUncertain, setRecalcUncertain] = useState<AutoBudgetRowInput[] | null>(null);
   const [undoSeconds, setUndoSeconds] = useState(Math.ceil(BUDGET_UNDO_MS / 1000));
@@ -401,6 +404,69 @@ export function BudgetPage() {
         </Button>
         <Button icon={<Receipt size={18} />} disabled={actionsLocked} onClick={() => setSheet({ item: null, spend: true })}>บันทึกจ่ายจริง</Button>
       </div>
+
+      {/* 1-tap quick expense logger */}
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const amt = Number(quickAmt.replace(/[,\s฿]/g, ''));
+          if (!Number.isFinite(amt) || amt <= 0 || amt >= 10_000_000) {
+            toast('กรอกจำนวนเงินให้ถูกต้อง', 'error');
+            return;
+          }
+          const matchedCat = cats.find((c) => c.name_th.includes(quickLabel.replace(/^ค่า/, ''))) ?? cats[0];
+          if (!matchedCat) { toast('ยังไม่พบหมวดงบประมาณ', 'error'); return; }
+          setQuickBusy(true);
+          try {
+            const today = new Date().toISOString().slice(0, 10);
+            const created = await addBudgetItem(trip.id, user.id, {
+              category_id: matchedCat.id,
+              day_id: days.find((d) => d.date === today)?.id ?? null,
+              label: quickLabel,
+              estimated: 0,
+              actual: amt,
+              is_shared: true,
+              paid_by: user.id,
+              notes: null,
+            });
+            setLines((xs) => [...xs, created]);
+            setQuickAmt('');
+            toast(`บันทึก "${quickLabel}" ${baht(amt)} แล้ว`, 'success');
+          } catch (err) {
+            toast((err as Error).message || 'บันทึกไม่สำเร็จ', 'error');
+          } finally {
+            setQuickBusy(false);
+          }
+        }}
+        className="space-y-2 rounded-2xl border border-line bg-surface p-3"
+      >
+        <p className="text-xs font-semibold text-muted">⚡ จดจ่ายด่วน (1 แตะ ระหว่างเที่ยว)</p>
+        <div className="flex flex-wrap gap-1.5">
+          {['ค่าอาหาร', 'ค่าน้ำมัน', 'ค่าคาเฟ่', 'ค่าเข้าชม', 'ค่าที่พัก', 'ของฝาก'].map((lbl) => (
+            <button
+              key={lbl}
+              type="button"
+              onClick={() => setQuickLabel(lbl)}
+              className={`rounded-full border px-2.5 py-1 text-xs ${quickLabel === lbl ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface-2'}`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            inputMode="decimal"
+            value={quickAmt}
+            onChange={(e) => setQuickAmt(e.target.value)}
+            placeholder={`จำนวนเงิน ${quickLabel} (บาท)`}
+            disabled={actionsLocked || quickBusy}
+            className="input flex-1"
+          />
+          <Button type="submit" disabled={actionsLocked || quickBusy || !quickAmt.trim()}>
+            {quickBusy ? '…' : 'บันทึก'}
+          </Button>
+        </div>
+      </form>
 
       {lines.length === 0 ? (
         <EmptyState icon={<Wallet size={40} />} title="ยังไม่มีรายการงบ" text="กด “คำนวณจากแผน” เพื่อประมาณค่าน้ำมัน ค่าเข้า อาหาร และที่พักจาก Timeline" />
