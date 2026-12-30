@@ -13,6 +13,10 @@ import { fetchPublishedLandmarksByProvince, type PublishedProvinceLandmark } fro
 import { useMyPlaces } from '../features/places/useMyPlaces';
 import { useCart } from '../features/cart/CartProvider';
 import { useToast } from '../components/ui/Toast';
+import {
+  MICHELIN_META, bookingHotelUrl, googleMapsDirectionsUrl, googleMapsNearbyUrl,
+} from '../features/gmaps/placeTypes';
+import { highlightsByProvince } from '../features/gmaps/v2Highlights';
 import { PlaceList } from '../features/places/PlaceList';
 import { ImageCredit, PlaceImageView } from '../features/placeImages/PlaceImage';
 import { usePlaceCovers } from '../features/placeImages/usePlaceCovers';
@@ -142,6 +146,79 @@ export function ProvincePage() {
         </div>
       </section>
       {province.summary && <p className="text-sm">{province.summary}</p>}
+
+      {/* ---------- Google Maps 1-Tap Category Explorer (all 77 provinces) ---------- */}
+      <section className="space-y-2 rounded-2xl border border-line bg-surface p-3 shadow-xs">
+        <p className="text-xs font-semibold text-muted">📍 ค้นหาเพิ่มเติมใน{province.name_th} บน Google Maps</p>
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { label: '⭐ ร้านดัง / มิชลิน', kw: 'ร้านอาหารดัง มิชลิน' },
+            { label: '☕ คาเฟ่ถ่ายรูปสวย', kw: 'คาเฟ่' },
+            { label: '🍜 Street Food / ตลาดโต้รุ่ง', kw: 'ตลาดโต้รุ่ง สตรีทฟู้ด' },
+            { label: '🎢 กิจกรรมผจญภัย', kw: 'กิจกรรมผจญภัย สวนน้ำ ซิปไลน์' },
+            { label: '🖼️ พิพิธภัณฑ์', kw: 'พิพิธภัณฑ์' },
+          ].map((x) => (
+            <a
+              key={x.label}
+              href={googleMapsNearbyUrl(x.kw, province.name_th)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs font-medium hover:border-primary hover:text-primary"
+            >
+              {x.label}
+            </a>
+          ))}
+          <a
+            href={bookingHotelUrl(province.name_th)}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20"
+          >
+            🏨 ดูที่พักใน{province.name_th}
+          </a>
+        </div>
+      </section>
+
+      {(() => {
+        const extras = highlightsByProvince(province.slug);
+        if (!extras.length) return null;
+        return (
+          <section className="space-y-2.5 rounded-2xl border border-line bg-surface p-3 shadow-xs sm:p-4">
+            <h2 className="text-base font-bold">⭐ มิชลิน · คาเฟ่ดัง · ผจญภัยแนะนำใน{province.name_th}</h2>
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {extras.map((sp) => {
+                const m = sp.michelinTier ? MICHELIN_META[sp.michelinTier] : null;
+                return (
+                  <article key={sp.id} className="flex flex-col justify-between gap-2 rounded-xl border border-line bg-surface-2 p-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {m && (
+                          <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: m.bg, color: m.fg }}>
+                            {m.short}
+                          </span>
+                        )}
+                        <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">★ {sp.rating.toFixed(1)} · {sp.priceRange}</span>
+                      </div>
+                      <h3 className="text-sm font-bold">{sp.nameTh}</h3>
+                      <p className="text-xs text-muted">{sp.highlightTh}</p>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <a
+                        href={googleMapsDirectionsUrl({ name: sp.nameTh, province: sp.provinceTh, lat: sp.lat, lng: sp.lng })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg border border-primary text-xs font-semibold text-primary hover:bg-primary/10"
+                      >
+                        นำทาง Google Maps
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })()}
 
       {landmarks.length > 0 && (
         <section className="space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4">

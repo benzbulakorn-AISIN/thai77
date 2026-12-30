@@ -16,16 +16,19 @@ export type SocialCardData = {
   photoUrl?: string | null;
   highlights?: string[];
   progressText?: string;
+  visitedCount?: number;
 };
 
 type Format = 'story' | 'square';
-type StyleId = 'polaroid' | 'magazine' | 'sunset';
+type StyleId = 'magazine' | 'polaroid' | 'sunset' | 'passport' | 'foodie';
 type Tone = 'chill' | 'review' | 'short';
 
 const STYLES: { id: StyleId; label: string }[] = [
   { id: 'magazine', label: 'นิตยสาร' },
   { id: 'polaroid', label: 'โพลารอยด์' },
-  { id: 'sunset', label: 'ซันเซ็ตไทย' },
+  { id: 'sunset', label: 'ซันเซ็ต' },
+  { id: 'passport', label: 'พาสปอร์ต 77' },
+  { id: 'foodie', label: 'มิชลิน/กิน' },
 ];
 
 const TONES: { id: Tone; label: string }[] = [
@@ -207,6 +210,112 @@ export function SocialShareSheet({ open, onClose, data }: { open: boolean; onClo
         ctx.fillStyle = '#64748B';
         ctx.font = `500 26px ${font}`;
         ctx.fillText('เที่ยวไทย 77 จังหวัด · thai77', imgX, cardY + cardH - 40);
+      } else if (style === 'passport') {
+        // Thailand 77 Passport Stamp Card with 77-dot visual matrix!
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#0B172A');
+        bg.addColorStop(0.55, '#0F2942');
+        bg.addColorStop(1, '#1E1B4B');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // decorative gold border
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.lineWidth = 4;
+        roundRect(ctx, 44, 44, W - 88, H - 88, 36);
+        ctx.stroke();
+
+        // top header
+        ctx.fillStyle = '#FBBF24';
+        ctx.font = `700 30px ${font}`;
+        ctx.fillText('THAILAND 77 TRAVEL PASSPORT', 88, 128);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 58px ${font}`;
+        const tLines = wrapLines(ctx, data.title, W - 176, 2);
+        let py = 210;
+        for (const l of tLines) { ctx.fillText(l, 88, py); py += 72; }
+        if (data.subtitle) {
+          ctx.fillStyle = '#BAE6FD';
+          ctx.font = `500 32px ${font}`;
+          ctx.fillText(data.subtitle, 88, py + 8);
+          py += 58;
+        }
+
+        // 77-province stamp dot matrix (11 cols x 7 rows = 77 provinces!)
+        const cols = 11;
+        const visited = Math.min(77, Math.max(0, data.visitedCount ?? 0));
+        const gridY = format === 'story' ? 460 : 380;
+        const gapX = (W - 220) / (cols - 1);
+        const gapY = format === 'story' ? 88 : 56;
+        for (let idx = 0; idx < 77; idx++) {
+          const r = Math.floor(idx / cols);
+          const c = idx % cols;
+          const cx = 110 + c * gapX;
+          const cy = gridY + r * gapY;
+          ctx.beginPath();
+          ctx.arc(cx, cy, format === 'story' ? 22 : 16, 0, Math.PI * 2);
+          ctx.fillStyle = idx < visited ? '#FBBF24' : 'rgba(255,255,255,0.16)';
+          ctx.fill();
+          if (idx < visited) {
+            ctx.strokeStyle = '#FEF08A';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        }
+
+        // bottom summary strip
+        const footerY = H - (format === 'story' ? 220 : 140);
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        roundRect(ctx, 84, footerY - 64, W - 168, 128, 24);
+        ctx.fill();
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = `700 34px ${font}`;
+        ctx.fillText(data.progressText || `${visited}/77 จังหวัด`, 118, footerY - 8);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.font = `500 24px ${font}`;
+        ctx.fillText('สร้างการ์ดด้วยแอป เที่ยวไทย 77 จังหวัด · thai77', 118, footerY + 36);
+      } else if (style === 'foodie') {
+        // Michelin / Foodie Crimson-Gold Editorial Check-in Card
+        if (img) drawCover(ctx, img, 0, 0, W, H);
+        const fScrim = ctx.createLinearGradient(0, 0, 0, H);
+        fScrim.addColorStop(0, 'rgba(127, 29, 29, 0.55)');
+        fScrim.addColorStop(0.5, 'rgba(15, 23, 42, 0.25)');
+        fScrim.addColorStop(1, 'rgba(69, 10, 10, 0.95)');
+        ctx.fillStyle = fScrim;
+        ctx.fillRect(0, 0, W, H);
+
+        // crimson top ribbon
+        ctx.fillStyle = '#B91C1C';
+        roundRect(ctx, 72, 84, 420, 64, 32);
+        ctx.fill();
+        ctx.fillStyle = '#FEF3C7';
+        ctx.font = `700 28px ${font}`;
+        ctx.fillText('🍽️ THAI FOODIE CHECK-IN', 102, 126);
+
+        let fy = H - (format === 'story' ? 370 : 270);
+        if (data.provinceName) {
+          ctx.fillStyle = '#FDE68A';
+          ctx.font = `600 32px ${font}`;
+          ctx.fillText(`📍 ${data.provinceName}`, 72, fy);
+          fy += 54;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 ${format === 'story' ? 62 : 52}px ${font}`;
+        for (const l of wrapLines(ctx, data.title, W - 144, 2)) { ctx.fillText(l, 72, fy); fy += 72; }
+        if (data.subtitle) {
+          ctx.fillStyle = '#FCA5A5';
+          ctx.font = `600 32px ${font}`;
+          ctx.fillText(data.subtitle, 72, fy + 6);
+          fy += 52;
+        }
+        if (data.rating) {
+          ctx.fillStyle = '#FBBF24';
+          ctx.font = `700 38px ${font}`;
+          ctx.fillText(`★ ${data.rating.toFixed(1)} / 5.0`, 72, fy + 10);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.font = `500 26px ${font}`;
+        ctx.fillText('เที่ยวไทย 77 จังหวัด · thai77', 72, H - 56);
       } else {
         // magazine or sunset full-bleed
         if (img) {
@@ -348,10 +457,10 @@ export function SocialShareSheet({ open, onClose, data }: { open: boolean; onClo
           </button>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {STYLES.map((s) => (
             <button key={s.id} type="button" onClick={() => setStyle(s.id)}
-              className={`min-h-9 flex-1 rounded-full border text-xs font-medium ${style === s.id ? 'border-primary bg-primary/15 text-primary' : 'border-line bg-surface'}`}>
+              className={`min-h-9 flex-1 rounded-full border px-2 text-xs font-medium whitespace-nowrap ${style === s.id ? 'border-primary bg-primary/15 text-primary' : 'border-line bg-surface'}`}>
               {s.label}
             </button>
           ))}

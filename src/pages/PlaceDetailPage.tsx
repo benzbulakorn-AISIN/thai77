@@ -16,6 +16,10 @@ import { useReference } from '../features/provinces/useGeoData';
 import { useAuth } from '../features/auth/AuthProvider';
 import { listVisitsForPlace, type Visit } from '../features/memories/memoriesApi';
 import { VisitSheet } from '../features/memories/VisitSheet';
+import { SocialShareSheet } from '../features/share/SocialShareSheet';
+import {
+  bookingActivityUrl, bookingHotelUrl, googleMapsDirectionsUrl, googleMapsNearbyUrl, googleMapsPlaceUrl,
+} from '../features/gmaps/placeTypes';
 import { Stars } from '../features/memories/StarRating';
 import { orderWithCoverFirst, type PlaceImage } from '../features/placeImages/imageModel';
 import { fetchPlaceImageSet } from '../features/placeImages/placeImagesApi';
@@ -93,6 +97,7 @@ export function PlaceDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [visitOpen, setVisitOpen] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
   const [images, setImages] = useState<PlaceImage[]>([]);
   const [active, setActive] = useState(0);
 
@@ -284,24 +289,82 @@ export function PlaceDetailPage() {
         ) : <p className="text-sm text-muted">รอตรวจสอบ</p>}
       </section>
 
-      {hasCoords ? (
-        <div className="grid grid-cols-2 gap-2">
-          {gmaps && (
-            <a href={gmaps} target="_blank" rel="noopener noreferrer"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary text-primary">
-              <MapIcon size={18} /> Google Maps
-            </a>
-          )}
-          {osm && (
-            <a href={osm} target="_blank" rel="noopener noreferrer"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line">
-              <ExternalLink size={18} /> OpenStreetMap
-            </a>
-          )}
+      {/* ---------- Google Maps Navigation, Nearby & Booking ---------- */}
+      <section className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-bold">🗺️ นำทางและค้นหารอบสถานที่ (Google Maps)</h2>
+          <button
+            type="button"
+            onClick={() => setSocialOpen(true)}
+            className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
+          >
+            <Sparkles size={13} /> สร้างการ์ด Social
+          </button>
         </div>
-      ) : (
-        <p className="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">ยังไม่มีพิกัด — จัดเส้นทางให้สถานที่นี้ไม่ได้จนกว่าจะเพิ่มพิกัด</p>
-      )}
+
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={gmaps ?? googleMapsPlaceUrl({ name: p.name_th, province: province?.name_th, lat: p.lat, lng: p.lng })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-semibold text-on-primary hover:opacity-95 sm:text-sm"
+          >
+            <MapIcon size={17} /> เปิดใน Google Maps
+          </a>
+          <a
+            href={googleMapsDirectionsUrl({ name: p.name_th, province: province?.name_th, lat: p.lat, lng: p.lng })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-primary px-3 text-xs font-semibold text-primary hover:bg-primary/5 sm:text-sm"
+          >
+            <ExternalLink size={16} /> นำทางไปที่นี่
+          </a>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { label: '🍜 ร้านดังใกล้ที่นี่', kw: 'ร้านอาหารดัง' },
+            { label: '☕ คาเฟ่ใกล้ที่นี่', kw: 'คาเฟ่' },
+            { label: '🛍️ ตลาด/ของฝาก', kw: 'ตลาด ของฝาก' },
+            { label: '⚡ ปั๊ม/ชาร์จ EV', kw: 'สถานีชาร์จรถไฟฟ้า ปั๊มน้ำมัน' },
+          ].map((item) => (
+            <a
+              key={item.label}
+              href={googleMapsNearbyUrl(item.kw, province?.name_th ?? p.name_th, p.lat, p.lng)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs hover:border-primary hover:text-primary"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 border-t border-line pt-3">
+          <a
+            href={bookingHotelUrl(province ? `${p.name_th} ${province.name_th}` : p.name_th)}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-2 text-xs font-medium hover:border-primary"
+          >
+            🏨 หาที่พักใกล้เคียง
+          </a>
+          <a
+            href={bookingActivityUrl(province?.name_th ?? p.name_th)}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 px-2 text-xs font-medium hover:border-primary"
+          >
+            🎟️ จองตั๋ว / กิจกรรม
+          </a>
+        </div>
+
+        {osm && (
+          <p className="text-right text-[11px] text-muted">
+            <a href={osm} target="_blank" rel="noopener noreferrer" className="underline">ดูพิกัดบน OpenStreetMap</a>
+          </p>
+        )}
+      </section>
 
       <section className="rounded-2xl border border-line bg-surface p-4 text-sm">
         <h2 className="mb-2 font-semibold">แหล่งข้อมูล</h2>
@@ -333,6 +396,18 @@ export function PlaceDetailPage() {
           loadVisits();
           void my.setStatus(p.id, 'visited').catch(() => undefined);
         }} />
+      <SocialShareSheet
+        open={socialOpen}
+        onClose={() => setSocialOpen(false)}
+        data={{
+          kind: 'memory',
+          title: p.name_th,
+          subtitle: cat?.name_th,
+          provinceName: province?.name_th,
+          note: p.short_description,
+          photoUrl: current?.external_url ?? null,
+        }}
+      />
     </div>
   );
 }
