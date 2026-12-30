@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-30",
+  "provinces": {
+    "mae-hong-son": {
+      "province_th": "แม่ฮ่องสอน",
+      "pcode": "TH58",
+      "items": [
+        { "id": "nb-th58-01", "district_th": "สบเมย", "name_th": "อุทยานแห่งชาติแม่เงา", "category": "national-park" },
+        { "id": "nb-th58-02", "district_th": "สบเมย", "name_th": "ดอยพุยโค", "category": "viewpoint" },
+        { "id": "nb-th58-03", "district_th": "สบเมย", "name_th": "กลอเซโล", "category": "viewpoint" },
+        { "id": "nb-th58-04", "district_th": "แม่สะเรียง", "name_th": "อุทยานแห่งชาติสาละวิน", "category": "national-park" },
+        { "id": "nb-th58-05", "district_th": "แม่สะเรียง", "name_th": "อุทยานแห่งชาติแม่สะเรียง", "category": "national-park" },
+        { "id": "nb-th58-06", "district_th": "แม่ลาน้อย", "name_th": "จุดชมวิวนาขั้นบันไดห้วยห้อม", "category": "viewpoint" },
+        { "id": "nb-th58-07", "district_th": "ขุนยวม", "name_th": "ทุ่งบัวตองดอยแม่อูคอ", "category": "viewpoint" },
+        { "id": "nb-th58-08", "district_th": "ขุนยวม", "name_th": "อุทยานแห่งชาติน้ำตกแม่สุรินทร์", "category": "national-park" },
+        { "id": "nb-th58-09", "district_th": "เมืองแม่ฮ่องสอน", "name_th": "วัดจองคำ", "category": "temple" },
+        { "id": "nb-th58-10", "district_th": "เมืองแม่ฮ่องสอน", "name_th": "วัดจองกลาง", "category": "temple" },
+        { "id": "nb-th58-11", "district_th": "เมืองแม่ฮ่องสอน", "name_th": "ปางอุ๋ง", "category": "nature" },
+        { "id": "nb-th58-12", "district_th": "เมืองแม่ฮ่องสอน", "name_th": "อุทยานแห่งชาติถ้ำปลา-น้ำตกผาเสื่อ", "category": "national-park" },
+        { "id": "nb-th58-13", "district_th": "เมืองแม่ฮ่องสอน", "name_th": "บ้านรักไทย", "category": "community" },
+        { "id": "nb-th58-14", "district_th": "ปาย", "name_th": "ทะเลหมอกหยุนไหล", "category": "viewpoint" },
+        { "id": "nb-th58-15", "district_th": "ปาย", "name_th": "ถนนคนเดินปาย", "category": "walking-street" },
+        { "id": "nb-th58-16", "district_th": "ปาย", "name_th": "วัดพระธาตุแม่เย็น", "category": "temple" },
+        { "id": "nb-th58-17", "district_th": "ปาย", "name_th": "วัดศรีดอนชัย", "category": "temple" },
+        { "id": "nb-th58-18", "district_th": "ปางมะผ้า", "name_th": "ถ้ำน้ำลอด", "category": "cave" },
+        { "id": "nb-th58-19", "district_th": "ปางมะผ้า", "name_th": "บ้านจ่าโบ่", "category": "viewpoint" }
+      ]
+    },
+    "chiang-mai": {
+      "province_th": "เชียงใหม่",
+      "pcode": "TH50",
+      "items": [
+        { "id": "nb-th50-01", "district_th": "เมืองเชียงใหม่", "name_th": "ถนนคนเดินท่าแพ", "category": "walking-street" },
+        { "id": "nb-th50-02", "district_th": "เมืองเชียงใหม่", "name_th": "คลองแม่ข่า", "category": "community" },
+        { "id": "nb-th50-03", "district_th": "เมืองเชียงใหม่", "name_th": "วัดพระธาตุดอยสุเทพราชวรวิหาร", "category": "temple" },
+        { "id": "nb-th50-04", "district_th": "เมืองเชียงใหม่", "name_th": "วัดพระธาตุดอยคำ", "category": "temple" },
+        { "id": "nb-th50-05", "district_th": "เมืองเชียงใหม่", "name_th": "ดอยสุเทพ", "category": "viewpoint" },
+        { "id": "nb-th50-06", "district_th": "แม่ริม", "name_th": "อุทยานแห่งชาติดอยสุเทพ-ปุย", "category": "national-park" },
+        { "id": "nb-th50-07", "district_th": "แม่ริม", "name_th": "ขุนช่างเคี่ยน", "category": "viewpoint" },
+        { "id": "nb-th50-08", "district_th": "แม่ริม", "name_th": "ม่อนแจ่ม", "category": "viewpoint" },
+        { "id": "nb-th50-09", "district_th": "ดอยสะเก็ด", "name_th": "อุทยานแห่งชาติแม่ตะไคร้", "category": "national-park" },
+        { "id": "nb-th50-10", "district_th": "แม่แตง", "name_th": "น้ำตกบัวตอง-น้ำพุเจ็ดสี", "category": "waterfall" },
+        { "id": "nb-th50-11", "district_th": "แม่แตง", "name_th": "อุทยานแห่งชาติห้วยน้ำดัง", "category": "national-park" },
+        { "id": "nb-th50-12", "district_th": "แม่แตง", "name_th": "อุทยานแห่งชาติศรีลานนา", "category": "national-park" },
+        { "id": "nb-th50-13", "district_th": "เชียงดาว", "name_th": "บ้านแม่แมะ", "category": "community" },
+        { "id": "nb-th50-14", "district_th": "เชียงดาว", "name_th": "วัดถ้ำเชียงดาว", "category": "temple" },
+        { "id": "nb-th50-15", "district_th": "เชียงดาว", "name_th": "ดอยหลวงเชียงดาว", "category": "viewpoint" },
+        { "id": "nb-th50-16", "district_th": "เชียงดาว", "name_th": "บ้านนาเลาใหม่", "category": "viewpoint" },
+        { "id": "nb-th50-17", "district_th": "เชียงดาว", "name_th": "น้ำตกศรีสังวาลย์", "category": "waterfall" },
+        { "id": "nb-th50-18", "district_th": "ไชยปราการ", "name_th": "อุทยานแห่งชาติดอยเวียงผา", "category": "national-park" },
+        { "id": "nb-th50-19", "district_th": "ฝาง", "name_th": "ดอยอ่างขาง", "category": "viewpoint" },
+        { "id": "nb-th50-20", "district_th": "ฝาง", "name_th": "น้ำพุร้อนฝาง", "category": "nature" },
+        { "id": "nb-th50-21", "district_th": "ฝาง", "name_th": "อุทยานแห่งชาติดอยผ้าห่มปก", "category": "national-park" },
+        { "id": "nb-th50-22", "district_th": "แม่อาย", "name_th": "บ้านเล็กในป่าใหญ่", "category": "nature" },
+        { "id": "nb-th50-23", "district_th": "อมก๋อย", "name_th": "ดอยม่อนจอง", "category": "viewpoint" },
+        { "id": "nb-th50-24", "district_th": "ดอยเต่า", "name_th": "วัดพระบรมธาตุดอยเกิ้ง", "category": "temple" },
+        { "id": "nb-th50-25", "district_th": "ฮอด", "name_th": "อุทยานแห่งชาติออบหลวง", "category": "national-park" },
+        { "id": "nb-th50-26", "district_th": "จอมทอง", "name_th": "น้ำตกแม่เตี๊ยะ", "category": "waterfall" },
+        { "id": "nb-th50-27", "district_th": "จอมทอง", "name_th": "น้ำตกแม่ยะ", "category": "waterfall" },
+        { "id": "nb-th50-28", "district_th": "แม่แจ่ม", "name_th": "อุทยานแห่งชาติแม่โถ", "category": "national-park" },
+        { "id": "nb-th50-29", "district_th": "แม่แจ่ม", "name_th": "บ้านป่าบงเปียง", "category": "viewpoint" },
+        { "id": "nb-th50-30", "district_th": "แม่แจ่ม", "name_th": "กิ่วแม่ปาน", "category": "viewpoint" },
+        { "id": "nb-th50-31", "district_th": "แม่แจ่ม", "name_th": "อุทยานแห่งชาติดอยอินทนนท์", "category": "national-park" },
+        { "id": "nb-th50-32", "district_th": "แม่วาง", "name_th": "ผาช่อ", "category": "nature" },
+        { "id": "nb-th50-33", "district_th": "แม่ออน", "name_th": "หมู่บ้านแม่กำปอง", "category": "community" },
+        { "id": "nb-th50-34", "district_th": "หางดง", "name_th": "อุทยานแห่งชาติออบขาน", "category": "national-park" },
+        { "id": "nb-th50-35", "district_th": "หางดง", "name_th": "เชียงใหม่ไนท์ซาฟารี", "category": "nature" },
+        { "id": "nb-th50-36", "district_th": "สะเมิง", "name_th": "ทุ่งดอกเก๊กฮวย สะเมิง", "category": "viewpoint" },
+        { "id": "nb-th50-37", "district_th": "สะเมิง", "name_th": "อุทยานแห่งชาติขุนขาน", "category": "national-park" }
+      ]
+    },
+    "chiang-rai": {
+      "province_th": "เชียงราย",
+      "pcode": "TH57",
+      "items": [
+        { "id": "nb-th57-01", "district_th": "แม่ฟ้าหลวง", "name_th": "ดอยแม่สลอง", "category": "viewpoint" },
+        { "id": "nb-th57-02", "district_th": "แม่ฟ้าหลวง", "name_th": "ไร่ชาวังพุดตาล", "category": "viewpoint" },
+        { "id": "nb-th57-03", "district_th": "แม่ฟ้าหลวง", "name_th": "ดอยตุง", "category": "viewpoint" },
+        { "id": "nb-th57-04", "district_th": "แม่สาย", "name_th": "ผาฮี้", "category": "viewpoint" },
+        { "id": "nb-th57-05", "district_th": "แม่สาย", "name_th": "ผาหมี", "category": "viewpoint" },
+        { "id": "nb-th57-06", "district_th": "แม่สาย", "name_th": "อุทยานแห่งชาติถ้ำหลวง-ขุนน้ำนางนอน", "category": "national-park" },
+        { "id": "nb-th57-07", "district_th": "เชียงของ", "name_th": "ถนนเลียบแม่น้ำโขง เชียงของ", "category": "river" },
+        { "id": "nb-th57-08", "district_th": "เวียงแก่น", "name_th": "ภูชี้ดาว", "category": "viewpoint" },
+        { "id": "nb-th57-09", "district_th": "เวียงแก่น", "name_th": "อุทยานแห่งชาติภูชี้ฟ้า", "category": "national-park" },
+        { "id": "nb-th57-10", "district_th": "เวียงแก่น", "name_th": "ดอยผาตั้ง", "category": "viewpoint" },
+        { "id": "nb-th57-11", "district_th": "เวียงป่าเป้า", "name_th": "อุทยานแห่งชาติขุนแจ", "category": "national-park" },
+        { "id": "nb-th57-12", "district_th": "เวียงป่าเป้า", "name_th": "วัดพระธาตุม่อนพระเจ้าหลาย", "category": "temple" },
+        { "id": "nb-th57-13", "district_th": "เวียงป่าเป้า", "name_th": "วัดพระยอดขุนพลเวียงกาหลง", "category": "temple" },
+        { "id": "nb-th57-14", "district_th": "แม่สรวย", "name_th": "ดอยช้าง", "category": "viewpoint" },
+        { "id": "nb-th57-15", "district_th": "แม่สรวย", "name_th": "ถ้ำแม่สรวย", "category": "cave" },
+        { "id": "nb-th57-16", "district_th": "พาน", "name_th": "น้ำตกปูแกง", "category": "waterfall" },
+        { "id": "nb-th57-17", "district_th": "พาน", "name_th": "ถ้ำผาโขง", "category": "cave" },
+        { "id": "nb-th57-18", "district_th": "เมืองเชียงราย", "name_th": "อุทยานแห่งชาติลำน้ำกก", "category": "national-park" },
+        { "id": "nb-th57-19", "district_th": "เมืองเชียงราย", "name_th": "วัดห้วยปลากั้ง", "category": "temple" },
+        { "id": "nb-th57-20", "district_th": "เมืองเชียงราย", "name_th": "วัดร่องเสือเต้น", "category": "temple" },
+        { "id": "nb-th57-21", "district_th": "เมืองเชียงราย", "name_th": "วัดร่องขุ่น", "category": "temple" },
+        { "id": "nb-th57-22", "district_th": "เมืองเชียงราย", "name_th": "ลานช้างเผือกดอยแม่มอญ", "category": "viewpoint" },
+        { "id": "nb-th57-23", "district_th": "เมืองเชียงราย", "name_th": "สิงห์ปาร์ค เชียงราย", "category": "nature" }
+      ]
+    },
+    "phayao": {
+      "province_th": "พะเยา",
+      "pcode": "TH56",
+      "items": [
+        { "id": "nb-th56-01", "district_th": "แม่ใจ", "name_th": "อุทยานแห่งชาติแม่ปืม", "category": "national-park" },
+        { "id": "nb-th56-02", "district_th": "เมืองพะเยา", "name_th": "กว๊านพะเยา", "category": "nature" },
+        { "id": "nb-th56-03", "district_th": "เมืองพะเยา", "name_th": "อนุสาวรีย์พ่อขุนงำเมือง", "category": "historic" },
+        { "id": "nb-th56-04", "district_th": "เชียงม่วน", "name_th": "อุทยานแห่งชาติดอยภูนาง", "category": "national-park" },
+        { "id": "nb-th56-05", "district_th": "ภูซาง", "name_th": "น้ำตกภูซาง", "category": "waterfall" },
+        { "id": "nb-th56-06", "district_th": "ปง", "name_th": "วนอุทยานภูลังกา", "category": "viewpoint" }
+      ]
+    },
+    "nan": {
+      "province_th": "น่าน",
+      "pcode": "TH55",
+      "items": [
+        { "id": "nb-th55-01", "district_th": "นาน้อย", "name_th": "ดอยเสมอดาว ผาชู้", "category": "viewpoint" },
+        { "id": "nb-th55-02", "district_th": "นาน้อย", "name_th": "เสาดินนาน้อย", "category": "nature" },
+        { "id": "nb-th55-03", "district_th": "นาน้อย", "name_th": "อุทยานแห่งชาติขุนสถาน", "category": "national-park" },
+        { "id": "nb-th55-04", "district_th": "เวียงสา", "name_th": "อุทยานแห่งชาติแม่จริม", "category": "national-park" },
+        { "id": "nb-th55-05", "district_th": "เมืองน่าน", "name_th": "วัดภูมินทร์", "category": "temple" },
+        { "id": "nb-th55-06", "district_th": "สันติสุข", "name_th": "ถนนหมายเลข 3 น่าน", "category": "viewpoint" },
+        { "id": "nb-th55-07", "district_th": "บ่อเกลือ", "name_th": "บ่อเกลือสินเธาว์", "category": "culture" },
+        { "id": "nb-th55-08", "district_th": "บ่อเกลือ", "name_th": "อุทยานแห่งชาติขุนน่าน", "category": "national-park" },
+        { "id": "nb-th55-09", "district_th": "บ่อเกลือ", "name_th": "หมู่บ้านสะปัน", "category": "community" },
+        { "id": "nb-th55-10", "district_th": "ท่าวังผา", "name_th": "อุทยานแห่งชาตินันทบุรี", "category": "national-park" },
+        { "id": "nb-th55-11", "district_th": "ปัว", "name_th": "อุทยานแห่งชาติดอยภูคา", "category": "national-park" },
+        { "id": "nb-th55-12", "district_th": "ปัว", "name_th": "วัดภูเก็ต", "category": "temple" },
+        { "id": "nb-th55-13", "district_th": "สองแคว", "name_th": "อุทยานแห่งชาติถ้ำสะเกิน", "category": "national-park" }
+      ]
+    },
+    "lamphun": {
+      "province_th": "ลำพูน",
+      "pcode": "TH51",
+      "items": [
+        { "id": "nb-th51-01", "district_th": "ลี้", "name_th": "วัดพระพุทธบาทผาหนาม", "category": "temple" },
+        { "id": "nb-th51-02", "district_th": "ลี้", "name_th": "ทุ่งกิ๊ก", "category": "nature" },
+        { "id": "nb-th51-03", "district_th": "ลี้", "name_th": "น้ำตกก้อหลวง", "category": "waterfall" },
+        { "id": "nb-th51-04", "district_th": "ลี้", "name_th": "แก่งก้อ", "category": "nature" },
+        { "id": "nb-th51-05", "district_th": "ลี้", "name_th": "วัดบ้านปาง", "category": "temple" },
+        { "id": "nb-th51-06", "district_th": "แม่ทา", "name_th": "อุทยานแห่งชาติดอยขุนตาล", "category": "national-park" },
+        { "id": "nb-th51-07", "district_th": "แม่ทา", "name_th": "อุโมงค์รถไฟขุนตาล", "category": "historic" },
+        { "id": "nb-th51-08", "district_th": "แม่ทา", "name_th": "สะพานขาวทาชมภู", "category": "historic" },
+        { "id": "nb-th51-09", "district_th": "เมืองลำพูน", "name_th": "อนุสาวรีย์พระนางจามเทวี", "category": "historic" },
+        { "id": "nb-th51-10", "district_th": "เมืองลำพูน", "name_th": "วัดพระธาตุหริภุญชัยวรมหาวิหาร", "category": "temple" },
+        { "id": "nb-th51-11", "district_th": "เมืองลำพูน", "name_th": "วัดสันป่ายางหลวง", "category": "temple" },
+        { "id": "nb-th51-12", "district_th": "เมืองลำพูน", "name_th": "กู่ช้างกู่ม้า", "category": "historic" },
+        { "id": "nb-th51-13", "district_th": "เมืองลำพูน", "name_th": "วัดพระยืน", "category": "temple" }
+      ]
+    }
+  }
+}

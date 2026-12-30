@@ -10,6 +10,7 @@ import { primaryColor } from '../features/map/colors';
 import { useReference, type District } from '../features/provinces/useGeoData';
 import { fetchCategories, fetchPlacesByProvince } from '../features/places/placesApi';
 import { fetchPublishedLandmarksByProvince, type PublishedProvinceLandmark } from '../features/places/landmarksApi';
+import { fetchNotebookPlacesByProvince, type NotebookPlaceItem } from '../features/places/notebookPlaces';
 import { useMyPlaces } from '../features/places/useMyPlaces';
 import { useCart } from '../features/cart/CartProvider';
 import { useToast } from '../components/ui/Toast';
@@ -41,6 +42,8 @@ export function ProvincePage() {
   const [placesError, setPlacesError] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [landmarks, setLandmarks] = useState<PublishedProvinceLandmark[]>([]);
+  const [notebook, setNotebook] = useState<NotebookPlaceItem[]>([]);
+  const [nbDistrict, setNbDistrict] = useState<string>('all');
   const [shapes, setShapes] = useState<FeatureCollection<Geometry, DistrictGeoProps> | null>(null);
   const [geoError, setGeoError] = useState(false);
   const [selected, setSelected] = useState<string | null>(null); // district pcode
@@ -63,6 +66,10 @@ export function ProvincePage() {
     fetchPublishedLandmarksByProvince(province.id)
       .then((d) => alive && setLandmarks(d))
       .catch(() => alive && setLandmarks([]));
+    setNotebook([]); setNbDistrict('all');
+    fetchNotebookPlacesByProvince(province.slug)
+      .then((d) => alive && setNotebook(d))
+      .catch(() => alive && setNotebook([]));
     loadDistrictShapes(province.pcode).then((d) => {
       if (!alive) return;
       setShapes(d);
@@ -93,6 +100,17 @@ export function ProvincePage() {
     id: item.place_id,
     nameTh: item.name_th,
     nameEn: item.name_en,
+    provinceTh: province?.name_th,
+    provinceEn: province?.name_en,
+  })));
+  const notebookDistricts = useMemo(() => [...new Set(notebook.map((n) => n.district_th))], [notebook]);
+  const visibleNotebook = useMemo(
+    () => (nbDistrict === 'all' ? notebook : notebook.filter((n) => n.district_th === nbDistrict)),
+    [notebook, nbDistrict],
+  );
+  const notebookCovers = usePlaceCovers(visibleNotebook.map((item) => ({
+    id: item.id,
+    nameTh: item.name_th,
     provinceTh: province?.name_th,
     provinceEn: province?.name_en,
   })));
@@ -219,6 +237,63 @@ export function ProvincePage() {
           </section>
         );
       })()}
+
+      {notebook.length > 0 && (
+        <section className="space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold">📓 สถานที่จากสมุดบันทึกเที่ยวไทย ({notebook.length} แห่ง)</h2>
+              <p className="text-[11px] text-muted">จัดกลุ่มตามอำเภอพร้อมรูปถ่ายจริงจาก Google Maps / Wikimedia</p>
+            </div>
+          </div>
+          <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <button
+              type="button"
+              onClick={() => setNbDistrict('all')}
+              className={`min-h-8 shrink-0 rounded-full px-3 text-xs font-medium ${nbDistrict === 'all' ? 'bg-primary text-on-primary' : 'border border-line bg-surface-2'}`}
+            >
+              ทุกอำเภอ ({notebook.length})
+            </button>
+            {notebookDistricts.map((dist) => (
+              <button
+                key={dist}
+                type="button"
+                onClick={() => setNbDistrict(dist)}
+                className={`min-h-8 shrink-0 rounded-full px-3 text-xs font-medium ${nbDistrict === dist ? 'bg-primary text-on-primary' : 'border border-line bg-surface-2'}`}
+              >
+                อ.{dist} ({notebook.filter((n) => n.district_th === dist).length})
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+            {visibleNotebook.map((item) => {
+              const cover = notebookCovers.get(item.id) ?? null;
+              return (
+                <article key={item.id} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface-2 shadow-2xs">
+                  <div className="relative">
+                    <PlaceImageView image={cover} placeName={item.name_th} seed={item.id} ratio="4/3" rounded={false} />
+                    <span className="absolute right-1.5 top-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                      อ.{item.district_th}
+                    </span>
+                  </div>
+                  {cover && <ImageCredit image={cover} className="line-clamp-1 px-2 pt-1 text-[9px]" />}
+                  <div className="flex flex-1 flex-col justify-between gap-2 p-2.5">
+                    <p className="line-clamp-2 text-sm font-semibold leading-snug">{item.name_th}</p>
+                    <a
+                      href={googleMapsDirectionsUrl({ name: item.name_th, province: province.name_th })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-8 items-center justify-center rounded-lg border border-primary/60 text-[11px] font-semibold text-primary hover:bg-primary/10"
+                    >
+                      นำทาง Google Maps
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {landmarks.length > 0 && (
         <section className="space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4">
