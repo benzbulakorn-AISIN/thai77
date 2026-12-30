@@ -39,7 +39,7 @@ export function PlaceImageView({
         alt={imageAlt(image, placeName)}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        referrerPolicy="no-referrer"
+        referrerPolicy={isGmapsPhoto ? 'origin' : 'no-referrer'}
         onError={() => setFailed(url)}
         className="h-full w-full object-cover"
       />

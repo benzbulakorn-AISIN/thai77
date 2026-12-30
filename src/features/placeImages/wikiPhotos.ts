@@ -19,8 +19,9 @@ type CuratedPhoto = {
   alt_th: string;
 };
 
-const STORAGE_KEY = 'thai77.wikiPhotos.v3';
-const TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+const STORAGE_KEY = 'thai77.wikiPhotos.v4';
+const TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days for found photos
+const NULL_TTL_MS = 60 * 60 * 1000; // 1 hour for misses so new API keys retry quickly
 const MAX_CACHE = 500;
 const MAX_CONCURRENCY = 4;
 
@@ -300,7 +301,8 @@ export async function fetchWikiPhoto(req: {
   const cache = loadCache();
   const key = req.id;
   const hit = cache[key];
-  if (hit && Date.now() - hit.ts < TTL_MS) {
+  const hitTtl = hit?.url ? TTL_MS : NULL_TTL_MS;
+  if (hit && Date.now() - hit.ts < hitTtl) {
     return toPlaceImage(req.id, nameTh || nameEn, hit);
   }
 

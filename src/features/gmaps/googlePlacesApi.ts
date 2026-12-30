@@ -55,7 +55,10 @@ export async function searchGooglePlaces(textQuery: string, opts?: { includedTyp
     },
     body: JSON.stringify(body),
   });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    console.warn('[thai77] Google Places searchText failed:', res.status, textQuery);
+    return [];
+  }
   const json = (await res.json()) as { places?: RawPlace[] };
   return (json.places ?? []).map((p) => ({
     placeId: p.id ?? '',
