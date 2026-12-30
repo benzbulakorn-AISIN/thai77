@@ -185,7 +185,34 @@
         { "id": "nb-th54-09", "district_th": "ลอง", "name_th": "อุทยานแห่งชาติดอยผากลอง", "category": "national-park" },
         { "id": "nb-th54-10", "district_th": "ร้องกวาง", "name_th": "ถนนลอยฟ้าแพร่", "category": "viewpoint" },
         { "id": "nb-th54-11", "district_th": "ร้องกวาง", "name_th": "วัดพระธาตุปูแจ", "category": "temple" },
-        { "id": "nb-th54-12", "district_th": "ร้องกวาง", "name_th": "ถ้ำผานางคอย", "category": "cave" }
+        { "id": "nb-th54-12", "district_th": "ร้องกวาง", "name_th": "ถ้ำผานางคอย", "category": "cave" },
+        { "id": "nb-th54-13", "district_th": "สอง", "name_th": "อุทยานแห่งชาติแม่ยม", "category": "national-park" }
+      ]
+    },
+    "uttaradit": {
+      "province_th": "อุตรดิตถ์",
+      "pcode": "TH53",
+      "items": [
+        { "id": "nb-th53-01", "district_th": "น้ำปาด", "name_th": "อุทยานแห่งชาติภูสอยดาว", "category": "national-park" },
+        { "id": "nb-th53-02", "district_th": "น้ำปาด", "name_th": "น้ำตกคลองตรอน", "category": "waterfall" },
+        { "id": "nb-th53-03", "district_th": "น้ำปาด", "name_th": "อุทยานแห่งชาติต้นสักใหญ่", "category": "national-park" },
+        { "id": "nb-th53-04", "district_th": "ท่าปลา", "name_th": "เขื่อนสิริกิติ์", "category": "dam" },
+        { "id": "nb-th53-05", "district_th": "ท่าปลา", "name_th": "อุทยานแห่งชาติลำน้ำน่าน", "category": "national-park" },
+        { "id": "nb-th53-06", "district_th": "ลับแล", "name_th": "ประตูเมืองลับแล", "category": "historic" },
+        { "id": "nb-th53-07", "district_th": "ลับแล", "name_th": "น้ำตกแม่พูล", "category": "waterfall" }
+      ]
+    },
+    "nong-khai": {
+      "province_th": "หนองคาย",
+      "pcode": "TH43",
+      "items": [
+        { "id": "nb-th43-01", "district_th": "สังคม", "name_th": "จุดชมวิวทะเลหมอกภูหนอง", "category": "viewpoint" },
+        { "id": "nb-th43-02", "district_th": "สังคม", "name_th": "ภูผาดัก", "category": "viewpoint" },
+        { "id": "nb-th43-03", "district_th": "สังคม", "name_th": "ภูห้อยอีสัน", "category": "viewpoint" },
+        { "id": "nb-th43-04", "district_th": "สังคม", "name_th": "ถ้ำดินเพียง", "category": "cave" },
+        { "id": "nb-th43-05", "district_th": "สังคม", "name_th": "สกายวอล์ค วัดผาตากเสื้อ", "category": "viewpoint" },
+        { "id": "nb-th43-06", "district_th": "เมืองหนองคาย", "name_th": "ศาลาแก้วกู่", "category": "culture" },
+        { "id": "nb-th43-07", "district_th": "โพนพิสัย", "name_th": "ลานนาคาเบิกฟ้า", "category": "culture" }
       ]
     }
   }
