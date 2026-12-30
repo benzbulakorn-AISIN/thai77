@@ -214,6 +214,19 @@
         { "id": "nb-th43-06", "district_th": "เมืองหนองคาย", "name_th": "ศาลาแก้วกู่", "category": "culture" },
         { "id": "nb-th43-07", "district_th": "โพนพิสัย", "name_th": "ลานนาคาเบิกฟ้า", "category": "culture" }
       ]
+    },
+    "bueng-kan": {
+      "province_th": "บึงกาฬ",
+      "pcode": "TH38",
+      "items": [
+        { "id": "nb-th38-01", "district_th": "บึงโขงหลง", "name_th": "ถ้ำนาคา", "category": "cave" },
+        { "id": "nb-th38-02", "district_th": "บึงโขงหลง", "name_th": "น้ำตกตาดวิมานทิพย์", "category": "waterfall" },
+        { "id": "nb-th38-03", "district_th": "เซกา", "name_th": "น้ำตกถ้ำพระ", "category": "waterfall" },
+        { "id": "nb-th38-04", "district_th": "ศรีวิไล", "name_th": "วัดเจติยาคีรีวิหาร (วัดภูทอก)", "category": "temple" },
+        { "id": "nb-th38-05", "district_th": "เมืองบึงกาฬ", "name_th": "ส้างร้อยบ่อ", "category": "nature" },
+        { "id": "nb-th38-06", "district_th": "เมืองบึงกาฬ", "name_th": "ลานธรรมภูสิงห์", "category": "viewpoint" },
+        { "id": "nb-th38-07", "district_th": "เมืองบึงกาฬ", "name_th": "หินสามวาฬ", "category": "viewpoint" }
+      ]
     }
   }
 }
