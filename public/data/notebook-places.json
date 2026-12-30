@@ -148,6 +148,36 @@
         { "id": "nb-th51-12", "district_th": "เมืองลำพูน", "name_th": "กู่ช้างกู่ม้า", "category": "historic" },
         { "id": "nb-th51-13", "district_th": "เมืองลำพูน", "name_th": "วัดพระยืน", "category": "temple" }
       ]
+    },
+    "lampang": {
+      "province_th": "ลำปาง",
+      "pcode": "TH52",
+      "items": [
+        { "id": "nb-th52-01", "district_th": "เถิน", "name_th": "อุทยานแห่งชาติแม่วะ", "category": "national-park" },
+        { "id": "nb-th52-02", "district_th": "สบปราบ", "name_th": "อุทยานแห่งชาติดอยจง", "category": "national-park" },
+        { "id": "nb-th52-03", "district_th": "แม่ทะ", "name_th": "วัดพระธาตุดอยพระฌาน", "category": "temple" },
+        { "id": "nb-th52-04", "district_th": "แม่ทะ", "name_th": "วัดพระธาตุสันดอน", "category": "temple" },
+        { "id": "nb-th52-05", "district_th": "เกาะคา", "name_th": "วัดพระธาตุลำปางหลวง", "category": "temple" },
+        { "id": "nb-th52-06", "district_th": "เมืองลำปาง", "name_th": "กาดกองต้า", "category": "walking-street" },
+        { "id": "nb-th52-07", "district_th": "เมืองลำปาง", "name_th": "อุทยานแห่งชาติเขลางค์บรรพต", "category": "national-park" },
+        { "id": "nb-th52-08", "district_th": "เมืองลำปาง", "name_th": "วัดพระแก้วดอนเต้าสุชาดาราม", "category": "temple" },
+        { "id": "nb-th52-09", "district_th": "เมืองลำปาง", "name_th": "วัดพระเจดีย์ซาวหลัง", "category": "temple" },
+        { "id": "nb-th52-10", "district_th": "ห้างฉัตร", "name_th": "ศูนย์อนุรักษ์ช้างไทย", "category": "nature" },
+        { "id": "nb-th52-11", "district_th": "งาว", "name_th": "อุทยานแห่งชาติถ้ำผาไท", "category": "national-park" },
+        { "id": "nb-th52-12", "district_th": "งาว", "name_th": "น้ำตกแม่แก้", "category": "waterfall" },
+        { "id": "nb-th52-13", "district_th": "แจ้ห่ม", "name_th": "ดอยฟ้างาม", "category": "viewpoint" },
+        { "id": "nb-th52-14", "district_th": "แจ้ห่ม", "name_th": "วัดพระพุทธบาทสุทธาวาส", "category": "temple" },
+        { "id": "nb-th52-15", "district_th": "เมืองปาน", "name_th": "บ่อน้ำพุร้อนแจ้ซ้อน", "category": "nature" }
+      ]
+    },
+    "phrae": {
+      "province_th": "แพร่",
+      "pcode": "TH54",
+      "items": [
+        { "id": "nb-th54-01", "district_th": "วังชิ้น", "name_th": "อุทยานแห่งชาติเวียงโกศัย", "category": "national-park" },
+        { "id": "nb-th54-02", "district_th": "เด่นชัย", "name_th": "วัดพระธาตุสุโทน", "category": "temple" },
+        { "id": "nb-th54-03", "district_th": "เด่นชัย", "name_th": "วัดจอมคลีชัย", "category": "temple" }
+      ]
     }
   }
 }
