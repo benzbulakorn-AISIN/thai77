@@ -17,6 +17,8 @@ import {
 import { RegionImage } from '../components/ui/RegionImage';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useToast } from '../components/ui/Toast';
+import { PlaceImageView } from '../features/placeImages/PlaceImage';
+import { usePlaceCovers } from '../features/placeImages/usePlaceCovers';
 import { SocialShareSheet, type SocialCardData } from '../features/share/SocialShareSheet';
 import {
   MICHELIN_META, SUPER_CATEGORIES, googleMapsDirectionsUrl, googleMapsNearbyUrl, type SuperCategoryId,
@@ -91,6 +93,12 @@ export function HomePage() {
   const totals = useMemo(() => sumStats(stats), [stats]);
   const badge = rankBadge(progress.done);
   const spots = useMemo(() => highlightsByCategory(spotTab), [spotTab]);
+  const spotCovers = usePlaceCovers(spots.slice(0, 6).map((sp) => ({
+    id: sp.id,
+    nameTh: sp.nameTh,
+    nameEn: sp.nameEn,
+    provinceTh: sp.provinceTh,
+  })));
 
   const name = displayName(profile?.display_name, user?.email);
   const greeting = greetingForHour(new Date().getHours());
@@ -169,7 +177,7 @@ export function HomePage() {
     provinceName: spot.provinceTh,
     rating: spot.rating,
     note: spot.highlightTh,
-    photoUrl: `${b}img/regions/${spot.fallbackRegion}.jpg`,
+    photoUrl: spotCovers.get(spot.id)?.external_url ?? null,
     progressText: spot.michelinTier ? MICHELIN_META[spot.michelinTier].label : `${spot.provinceTh} · ★ ${spot.rating}`,
   });
 
@@ -303,14 +311,15 @@ export function HomePage() {
             const gmapsDir = googleMapsDirectionsUrl({ name: spot.nameTh, province: spot.provinceTh, lat: spot.lat, lng: spot.lng });
             return (
               <article key={spot.id} className="flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md sm:w-auto">
-                <div className="relative aspect-[16/9] overflow-hidden bg-surface-2">
-                  <img
-                    src={`${b}img/regions/${spot.fallbackRegion}.jpg`}
-                    alt={spot.nameTh}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
+                <div className="relative overflow-hidden bg-surface-2">
+                  <PlaceImageView
+                    image={spotCovers.get(spot.id) ?? null}
+                    placeName={spot.nameTh}
+                    seed={spot.id}
+                    ratio="16/9"
+                    rounded={false}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                   <div className="absolute left-2 top-2 flex flex-wrap gap-1">
                     {michelin && (
                       <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold shadow-xs" style={{ background: michelin.bg, color: michelin.fg }}>

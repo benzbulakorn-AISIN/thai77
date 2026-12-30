@@ -1,4 +1,6 @@
 import { isWikimediaUploadUrl, type PlaceImage } from './imageModel';
+import { env } from '../../lib/env';
+import { searchGooglePlaces } from '../gmaps/googlePlacesApi';
 
 type CacheEntry = {
   url: string | null;
@@ -97,15 +99,16 @@ function saveCache(cache: Record<string, CacheEntry>) {
 }
 
 function toPlaceImage(placeId: string, nameTh: string, entry: CacheEntry): PlaceImage | null {
-  const url = normalizeWikiUrl(entry.url);
+  const isGmaps = Boolean(entry.url?.startsWith('https://places.googleapis.com/v1/'));
+  const url = isGmaps ? (entry.url as string) : normalizeWikiUrl(entry.url);
   if (!url) return null;
   return {
     id: `wiki-${placeId}`,
     place_id: placeId,
     storage_path: null,
     external_url: url,
-    license: entry.license || 'Wikimedia / CC',
-    author: entry.author || (entry.title ? `Wikipedia (${entry.title})` : 'Wikimedia Commons'),
+    license: entry.license || (isGmaps ? 'Google Maps' : 'Wikimedia / CC'),
+    author: entry.author || (isGmaps ? 'Google Maps' : entry.title ? `Wikipedia (${entry.title})` : 'Wikimedia Commons'),
     source_url: entry.pageUrl,
     alt_th: `ภาพ ${nameTh}`,
     sort_order: 99,
@@ -325,6 +328,18 @@ export async function fetchWikiPhoto(req: {
             license: commons.license,
             ts: Date.now(),
           };
+        } else if (env.hasGoogleMapsKey) {
+          const hits = await searchGooglePlaces([cleanTh || nameEn, req.provinceTh].filter(Boolean).join(' '), { maxResultCount: 1 });
+          if (hits[0]?.photoUrl) {
+            entry = {
+              url: hits[0].photoUrl,
+              pageUrl: hits[0].googleMapsUri,
+              title: hits[0].name,
+              author: 'Google Maps',
+              license: 'Google Places',
+              ts: Date.now(),
+            };
+          }
         }
       }
     }
