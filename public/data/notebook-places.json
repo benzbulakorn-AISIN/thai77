@@ -176,7 +176,16 @@
       "items": [
         { "id": "nb-th54-01", "district_th": "วังชิ้น", "name_th": "อุทยานแห่งชาติเวียงโกศัย", "category": "national-park" },
         { "id": "nb-th54-02", "district_th": "เด่นชัย", "name_th": "วัดพระธาตุสุโทน", "category": "temple" },
-        { "id": "nb-th54-03", "district_th": "เด่นชัย", "name_th": "วัดจอมคลีชัย", "category": "temple" }
+        { "id": "nb-th54-03", "district_th": "เด่นชัย", "name_th": "วัดจอมคลีชัย", "category": "temple" },
+        { "id": "nb-th54-04", "district_th": "เมืองแพร่", "name_th": "วัดพระธาตุช่อแฮ", "category": "temple" },
+        { "id": "nb-th54-05", "district_th": "เมืองแพร่", "name_th": "วัดนาคูหา", "category": "temple" },
+        { "id": "nb-th54-06", "district_th": "เมืองแพร่", "name_th": "แพะเมืองผี", "category": "nature" },
+        { "id": "nb-th54-07", "district_th": "เมืองแพร่", "name_th": "วัดพงษ์สุนันท์", "category": "temple" },
+        { "id": "nb-th54-08", "district_th": "เมืองแพร่", "name_th": "กาดกองเก่า", "category": "walking-street" },
+        { "id": "nb-th54-09", "district_th": "ลอง", "name_th": "อุทยานแห่งชาติดอยผากลอง", "category": "national-park" },
+        { "id": "nb-th54-10", "district_th": "ร้องกวาง", "name_th": "ถนนลอยฟ้าแพร่", "category": "viewpoint" },
+        { "id": "nb-th54-11", "district_th": "ร้องกวาง", "name_th": "วัดพระธาตุปูแจ", "category": "temple" },
+        { "id": "nb-th54-12", "district_th": "ร้องกวาง", "name_th": "ถ้ำผานางคอย", "category": "cave" }
       ]
     }
   }
